@@ -261,8 +261,17 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
       draco.setDecoderPath('/draco/')
       const loader = new GLTFLoader()
       loader.setDRACOLoader(draco)
+      cleanups.push(() => draco.dispose())
       loader.load(MODEL_URL, (gltf) => {
-        if (disposed) return
+        if (disposed) {
+          gltf.scene.traverse((o) => {
+            const m = o as THREE_NS.Mesh
+            if (m.isMesh) {
+              m.geometry.dispose()
+            }
+          })
+          return
+        }
         model = gltf.scene
         model.traverse((o) => {
           const n = o.name
@@ -336,12 +345,14 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
       window.addEventListener('pointermove', onDrag, { passive: true })
       window.addEventListener('pointerup', onUp)
 
-      let narrow = window.innerWidth < 760
+      // Phones and portrait tablets get the stacked layout (CSS uses the same test).
+      const isNarrow = (w: number, h: number) => w < 760 || w / h < 0.9
+      let narrow = isNarrow(window.innerWidth, window.innerHeight)
       let keys = poses(narrow)
       const resize = () => {
         const w = pin.clientWidth
         const h = pin.clientHeight
-        narrow = w < 760
+        narrow = isNarrow(w, h)
         keys = poses(narrow)
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, narrow ? 1.5 : 2))
         renderer.setSize(w, h, false)
@@ -373,8 +384,10 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         if (!reduced) current += (target - current) * f(0.09)
         const p = poseAt(keys, current)
 
-        tilt.x += (mouse.x - tilt.x) * f(0.05)
-        tilt.y += (mouse.y - tilt.y) * f(0.05)
+        if (!reduced) {
+          tilt.x += (mouse.x - tilt.x) * f(0.05)
+          tilt.y += (mouse.y - tilt.y) * f(0.05)
+        }
         lightPos.x += (mouse.x - lightPos.x) * f(0.5)
         lightPos.y += (mouse.y - lightPos.y) * f(0.5)
         cursorLight.position.set(lightPos.x * 3.2, -lightPos.y * 2, 2.6)
@@ -491,7 +504,7 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         </div>
 
         {children.map((c, i) => (
-          <div key={CHAPTERS[i].id} className={`tc-ch tc-ch-${CHAPTERS[i].id}`} data-on={active === i ? '' : undefined} aria-hidden={active === i ? undefined : true}>
+          <div key={CHAPTERS[i].id} className={`tc-ch tc-ch-${CHAPTERS[i].id}`} data-on={active === i ? '' : undefined} inert={active !== i}>
             {c}
             {CHAPTERS[i].id === 'make' ? (
               <div className="tc-picker tc-fade" style={{ ['--i' as string]: 2 }}>
