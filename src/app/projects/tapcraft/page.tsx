@@ -44,8 +44,6 @@ const montserrat = Montserrat({
   display: 'swap',
 })
 
-const AMBER = '#fb923c'
-
 const CODE = {
   fontFamily: 'var(--tc-mono)',
   fontSize: 'var(--text-xs)',
@@ -142,10 +140,11 @@ export default function TapcraftPage() {
 
         <div className="tc-wrap" style={{ paddingTop: 36 }}>
           <PageHeader />
-          <div data-stagger-item style={{ fontFamily: 'var(--tc-mono)', fontSize: 'var(--text-xs)', color: 'var(--muted)' }}>
-            <span style={{ color: 'var(--accent)' }}>❯</span>{' '}
-            cd <Link href="/projects" style={{ color: 'var(--fg)', textDecoration: 'none' }}>projects</Link>/tapcraft
-          </div>
+          <nav data-stagger-item aria-label="Breadcrumb" className="tc-crumb">
+            <Link href="/projects">Projects</Link>
+            <span aria-hidden="true">/</span>
+            <span>TapCraft</span>
+          </nav>
         </div>
 
         <div data-stagger-item>
@@ -163,7 +162,7 @@ export default function TapcraftPage() {
             {[
               <div key="hero">
                 <p className="tc-kicker tc-fade" style={{ ['--i' as string]: 0 }}>
-                  <span className="pill" style={{ color: AMBER, borderColor: 'rgba(251,146,60,0.3)' }}>○ ended · Feb–Oct 2026</span>
+                  Co-founder · Feb – Oct 2026 · <span className="tc-ended">ended</span>
                 </p>
                 <h1 className="tc-title">
                   <span className="sr-only">TapCraft Studio</span>
@@ -173,13 +172,13 @@ export default function TapcraftPage() {
                   I co-founded a Melbourne studio that 3D-prints NFC keychains, and built its store: Next.js 16 on Shopify&apos;s Storefront API.
                 </p>
                 <div className="tc-actions tc-fade" style={{ ['--i' as string]: 3 }}>
-                  <a href="https://tapcraft.shop" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ fontFamily: 'var(--tc-mono)' }}><Icon name="external" size={12} /> tapcraft.shop</a>
-                  <a href="#story" className="btn btn-ghost" style={{ fontFamily: 'var(--tc-mono)' }}>skip to the case study ↓</a>
+                  <a href="https://tapcraft.shop" target="_blank" rel="noopener noreferrer" className="tc-btn tc-btn-primary">Visit tapcraft.shop <Icon name="external" size={13} /></a>
+                  <a href="#story" className="tc-btn tc-btn-text">Read the case study <span aria-hidden="true">↓</span></a>
                 </div>
               </div>,
 
               <div key="tap">
-                <p className="tc-kicker tc-fade"><b>01</b> · the product</p>
+                <p className="tc-kicker tc-fade"><b>01</b>The product</p>
                 <h2 className="tc-h">
                   <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Tap it on a phone.</span></span>
                   <span className="tc-line" style={{ ['--i' as string]: 1 }}><span>It opens a link.</span></span>
@@ -190,7 +189,7 @@ export default function TapcraftPage() {
               </div>,
 
               <div key="layers">
-                <p className="tc-kicker tc-fade"><b>02</b> · three layers</p>
+                <p className="tc-kicker tc-fade"><b>02</b>Three layers</p>
                 <h2 className="tc-h">
                   <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Sized by a script,</span></span>
                   <span className="tc-line" style={{ ['--i' as string]: 1 }}><span>in millimetres.</span></span>
@@ -201,7 +200,7 @@ export default function TapcraftPage() {
               </div>,
 
               <div key="make">
-                <p className="tc-kicker tc-fade"><b>03</b> · make one</p>
+                <p className="tc-kicker tc-fade"><b>03</b>Make one</p>
                 <h2 className="tc-h">
                   <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Pick a colour.</span></span>
                 </h2>
@@ -233,7 +232,7 @@ export default function TapcraftPage() {
 
             {/* Context */}
             <section className="tc-section">
-              <div className="section-label" style={{ fontFamily: 'var(--tc-mono)' }}>Context</div>
+              <div className="section-label">Context</div>
               <div className="tc-split">
                 <div>
                   <h2 className="tc-h">A keychain that holds a link.</h2>
@@ -247,7 +246,7 @@ export default function TapcraftPage() {
 
             {/* The configurator */}
             <section className="tc-section">
-              <div className="section-label" style={{ fontFamily: 'var(--tc-mono)' }}>The 3D configurator</div>
+              <div className="section-label">The 3D configurator</div>
               <div className="tc-section-head">
                 <h2 className="tc-h">It came with the scaffold, and stayed behind a redirect.</h2>
                 <p className="tc-body">
@@ -290,7 +289,7 @@ export default function TapcraftPage() {
 
             {/* The store */}
             <section className="tc-section">
-              <div className="section-label" style={{ fontFamily: 'var(--tc-mono)' }}>The store</div>
+              <div className="section-label">The store</div>
               <div className="tc-split tc-flip" style={{ marginBottom: 48 }}>
                 <div>
                   <h2 className="tc-h">Shopify keeps the money. The site keeps the rest.</h2>
@@ -317,14 +316,14 @@ export default function TapcraftPage() {
 
             {/* Decisions */}
             <section className="tc-section">
-              <div className="section-label" style={{ fontFamily: 'var(--tc-mono)' }}>Key technical decisions</div>
+              <div className="section-label">Key technical decisions</div>
               <div className="tc-deck">
                 {DECISIONS.map((d, i) => (
                   <article key={d.pick} className="tc-card" style={{ ['--i' as string]: i }}>
                     <div>
                       <div className="tc-card-num">0{i + 1} / 0{DECISIONS.length}</div>
                       <h3 className="tc-card-title">{d.pick}</h3>
-                      <div className="tc-card-over">over <s>{d.over}</s></div>
+                      <div className="tc-card-over">instead of {d.over}</div>
                       <p className="tc-body">{d.note}</p>
                     </div>
                     {d.art ? (
@@ -341,7 +340,7 @@ export default function TapcraftPage() {
 
             {/* Timeline */}
             <section className="tc-section">
-              <div className="section-label" style={{ fontFamily: 'var(--tc-mono)' }}>Timeline</div>
+              <div className="section-label">Timeline</div>
               <div className="tc-timeline">
                 {TIMELINE.map((e) => (
                   <div key={e.date} className="tc-event" data-current={e.current ? '' : undefined}>
@@ -357,7 +356,7 @@ export default function TapcraftPage() {
 
             {/* What I'd do differently */}
             <section className="tc-section">
-              <div className="section-label" style={{ fontFamily: 'var(--tc-mono)' }}>What I&apos;d do differently</div>
+              <div className="section-label">What I&apos;d do differently</div>
               <div data-reveal>
                 <p className="tc-quote">Ship the configurator small, or cut it.</p>
                 <p className="tc-body">
@@ -369,7 +368,7 @@ export default function TapcraftPage() {
             {/* Stack */}
             {tapcraft ? (
               <section className="tc-section" style={{ marginBottom: 72 }}>
-                <div className="section-label" style={{ fontFamily: 'var(--tc-mono)' }}>Stack</div>
+                <div className="section-label">Stack</div>
                 <div className="tc-stack">
                   {Object.entries(tapcraft.stack).map(([label, items]) => (
                     <div key={label}>
@@ -382,8 +381,8 @@ export default function TapcraftPage() {
             ) : null}
 
             <div className="tc-end">
-              <a href="https://tapcraft.shop" target="_blank" rel="noopener noreferrer" className="btn" style={{ fontFamily: 'var(--tc-mono)' }}><Icon name="external" size={12} /> tapcraft.shop</a>
-              <Link href="/projects" className="btn btn-ghost" style={{ fontFamily: 'var(--tc-mono)' }}>← back to projects</Link>
+              <a href="https://tapcraft.shop" target="_blank" rel="noopener noreferrer" className="tc-btn tc-btn-primary">Visit tapcraft.shop <Icon name="external" size={13} /></a>
+              <Link href="/projects" className="tc-btn tc-btn-text"><span aria-hidden="true">←</span> All projects</Link>
             </div>
           </div>
         </div>

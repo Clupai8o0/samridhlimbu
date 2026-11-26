@@ -60,12 +60,25 @@ interface Pose {
 
 const HALF_PI = Math.PI / 2
 
-function poses(narrow: boolean): { at: number; p: Pose }[] {
-  const side = narrow ? 0 : 1
-  const hero: Pose = { rx: HALF_PI - 0.42, ry: -0.55, rz: 0.12, x: 1.0 * side, y: narrow ? 0.75 : 0, s: narrow ? 0.92 : 1.2, explode: 0, rings: 0, spin: 0 }
-  const tap: Pose = { rx: HALF_PI - 0.08, ry: 0.05, rz: 0, x: 1.0 * side, y: narrow ? 0.7 : 0.05, s: narrow ? 1.0 : 0.95, explode: 0, rings: 1, spin: 0 }
-  const layers: Pose = { rx: 0.62, ry: -0.7, rz: 0, x: 0.62 * side - (narrow ? 0.2 : 0), y: narrow ? 0.55 : -0.05, s: narrow ? 0.78 : 0.95, explode: 1, rings: 0, spin: 0 }
-  const make: Pose = { rx: HALF_PI - 0.3, ry: -0.3, rz: 0.05, x: 1.2 * side, y: narrow ? 0.85 : 0, s: narrow ? 0.86 : 1.0, explode: 0, rings: 0, spin: 1 }
+// Where the model may go on wide screens, worked out from the real layout
+// each resize: cx is the centre of the free space between the copy and the
+// rail and s fills it; lcx and ls do the same for the exploded view, whose
+// space leaves room on the right for its labels.
+interface Frame { cx: number; s: number; lcx: number; ls: number }
+
+function poses(narrow: boolean, f: Frame): { at: number; p: Pose }[] {
+  const hero: Pose = narrow
+    ? { rx: HALF_PI - 0.42, ry: -0.55, rz: 0.12, x: -0.05, y: 0.8, s: 0.8, explode: 0, rings: 0, spin: 0 }
+    : { rx: HALF_PI - 0.42, ry: -0.55, rz: 0.12, x: f.cx, y: 0, s: f.s, explode: 0, rings: 0, spin: 0 }
+  const tap: Pose = narrow
+    ? { rx: HALF_PI - 0.08, ry: 0.05, rz: 0, x: 0, y: 0.7, s: 1.0, explode: 0, rings: 1, spin: 0 }
+    : { rx: HALF_PI - 0.08, ry: 0.05, rz: 0, x: f.cx, y: 0.05, s: f.s * 0.82, explode: 0, rings: 1, spin: 0 }
+  const layers: Pose = narrow
+    ? { rx: 0.62, ry: -0.7, rz: 0, x: -0.2, y: 0.55, s: 0.78, explode: 1, rings: 0, spin: 0 }
+    : { rx: 0.62, ry: -0.7, rz: 0, x: f.lcx, y: -0.3 * f.ls, s: f.ls, explode: 1, rings: 0, spin: 0 }
+  const make: Pose = narrow
+    ? { rx: HALF_PI - 0.3, ry: -0.3, rz: 0.05, x: 0, y: 0.85, s: 0.86, explode: 0, rings: 0, spin: 1 }
+    : { rx: HALF_PI - 0.3, ry: -0.3, rz: 0.05, x: f.cx, y: 0, s: f.s * 0.9, explode: 0, rings: 0, spin: 1 }
   return [
     { at: 0, p: hero }, { at: 0.15, p: hero },
     { at: 0.26, p: tap }, { at: 0.4, p: tap },
@@ -515,17 +528,40 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
       // Phones and portrait tablets get the stacked layout (CSS uses the same test).
       const isNarrow = (w: number, h: number) => w < 760 || w / h < 0.9
       let narrow = isNarrow(window.innerWidth, window.innerHeight)
-      let keys = poses(narrow)
+      let keys = poses(narrow, { cx: 1, s: 1, lcx: 0.6, ls: 0.9 })
       const resize = () => {
         const w = pin.clientWidth
         const h = pin.clientHeight
         narrow = isNarrow(w, h)
-        keys = poses(narrow)
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, narrow ? 1.5 : 2))
         renderer.setSize(w, h, false)
         camera.aspect = w / h
         camera.fov = narrow ? 38 : 30
         camera.updateProjectionMatrix()
+        // World units per pixel at the model's depth, then the free space
+        // between the copy's right edge and the chapter rail.
+        const halfW = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect
+        const ppu = w / (2 * halfW)
+        const pinLeft = pin.getBoundingClientRect().left
+        const copy = pin.querySelector<HTMLElement>('.tc-ch')
+        const copyRight = copy ? copy.getBoundingClientRect().right - pinLeft : w * 0.4
+        const rail = pin.querySelector<HTMLElement>('.tc-rail')
+        const railLeft = rail ? rail.getBoundingClientRect().left - pinLeft : w - 140
+        const left = copyRight + w * 0.03
+        const right = railLeft - w * 0.02
+        const room = Math.max(200, right - left)
+        const toWorld = (px: number) => ((px / w) * 2 - 1) * halfW
+        const sizePx = Math.min(room * 0.7, h * 0.62)
+        // Exploded: the labels take about 250 px to the right of the model.
+        const labelRoom = 250
+        const lRoom = Math.max(160, room - labelRoom)
+        const lSizePx = Math.min(lRoom * 0.82, h * 0.42)
+        keys = poses(narrow, {
+          cx: toWorld((left + right) / 2),
+          s: sizePx / (1.7 * ppu),
+          lcx: toWorld(left + lRoom / 2 + w * 0.01),
+          ls: lSizePx / (1.7 * ppu),
+        })
       }
       resize()
       const ro = new ResizeObserver(resize)
