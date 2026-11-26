@@ -60,25 +60,17 @@ interface Pose {
 
 const HALF_PI = Math.PI / 2
 
-// Where the model may go on wide screens, worked out from the real layout
-// each resize: cx is the centre of the free space between the copy and the
-// rail and s fills it; lcx and ls do the same for the exploded view, whose
-// space leaves room on the right for its labels.
-interface Frame { cx: number; s: number; lcx: number; ls: number }
+// Where the model goes, worked out from the real layout on each resize. The
+// copy sits centred above it (and, in some chapters, below it); y[i] and s[i]
+// centre and size the model in the free band chapter i leaves. lx moves the
+// exploded view left so its labels fit on the right.
+interface Frame { y: number[]; s: number[]; lx: number }
 
-function poses(narrow: boolean, f: Frame): { at: number; p: Pose }[] {
-  const hero: Pose = narrow
-    ? { rx: HALF_PI - 0.42, ry: -0.55, rz: 0.12, x: -0.05, y: 0.8, s: 0.8, explode: 0, rings: 0, spin: 0 }
-    : { rx: HALF_PI - 0.42, ry: -0.55, rz: 0.12, x: f.cx, y: 0, s: f.s, explode: 0, rings: 0, spin: 0 }
-  const tap: Pose = narrow
-    ? { rx: HALF_PI - 0.08, ry: 0.05, rz: 0, x: 0, y: 0.7, s: 1.0, explode: 0, rings: 1, spin: 0 }
-    : { rx: HALF_PI - 0.08, ry: 0.05, rz: 0, x: f.cx, y: 0.05, s: f.s * 0.82, explode: 0, rings: 1, spin: 0 }
-  const layers: Pose = narrow
-    ? { rx: 0.62, ry: -0.7, rz: 0, x: -0.2, y: 0.55, s: 0.78, explode: 1, rings: 0, spin: 0 }
-    : { rx: 0.62, ry: -0.7, rz: 0, x: f.lcx, y: -0.3 * f.ls, s: f.ls, explode: 1, rings: 0, spin: 0 }
-  const make: Pose = narrow
-    ? { rx: HALF_PI - 0.3, ry: -0.3, rz: 0.05, x: 0, y: 0.85, s: 0.86, explode: 0, rings: 0, spin: 1 }
-    : { rx: HALF_PI - 0.3, ry: -0.3, rz: 0.05, x: f.cx, y: 0, s: f.s * 0.9, explode: 0, rings: 0, spin: 1 }
+function poses(f: Frame): { at: number; p: Pose }[] {
+  const hero: Pose = { rx: HALF_PI - 0.42, ry: -0.55, rz: 0.12, x: 0, y: f.y[0], s: f.s[0], explode: 0, rings: 0, spin: 0 }
+  const tap: Pose = { rx: HALF_PI - 0.08, ry: 0.05, rz: 0, x: 0, y: f.y[1], s: f.s[1], explode: 0, rings: 1, spin: 0 }
+  const layers: Pose = { rx: 0.62, ry: -0.7, rz: 0, x: f.lx, y: f.y[2] - 0.3 * f.s[2], s: f.s[2], explode: 1, rings: 0, spin: 0 }
+  const make: Pose = { rx: HALF_PI - 0.3, ry: -0.3, rz: 0.05, x: 0, y: f.y[3], s: f.s[3], explode: 0, rings: 0, spin: 1 }
   return [
     { at: 0, p: hero }, { at: 0.15, p: hero },
     { at: 0.26, p: tap }, { at: 0.4, p: tap },
@@ -128,7 +120,7 @@ const P = {
   base: 2.2, floor: 0.7, pocketR: 12.9, top: 1.8, raise: 0.7,
   tagR: 12.5, tagT: 0.25, loops: 6, loopMin: 3, loopMax: 11, wire: 0.18, ic: 1.8, icH: 0.35,
   holeR: 2, holeInset: 6, ringR: 3, ringT: 0.5, ringOut: 4,
-  gap: 11, logoScale: 0.78,
+  gap: 15, logoScale: 0.78,
   height: 2.2 + 1.8 + 0.7,
 }
 
@@ -375,12 +367,23 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
       pin.style.setProperty('--p', target.toFixed(4))
       pin.style.setProperty('--iris', String(smooth(0.42, 0.52, target) * (1 - smooth(0.72, 0.8, target))))
     }
+    // The site nav sits above the stage, so on first load the pin starts this
+    // far down; the hero's foot copy is lifted by it to stay on screen.
+    const setOffset = () => {
+      const off = root.getBoundingClientRect().top + window.scrollY
+      pin.style.setProperty('--tc-off', `${Math.round(Math.min(160, Math.max(0, off)))}px`)
+    }
+    const onResize = () => {
+      setOffset()
+      measure()
+    }
+    setOffset()
     measure()
     window.addEventListener('scroll', measure, { passive: true })
-    window.addEventListener('resize', measure)
+    window.addEventListener('resize', onResize)
     cleanups.push(() => {
       window.removeEventListener('scroll', measure)
-      window.removeEventListener('resize', measure)
+      window.removeEventListener('resize', onResize)
     })
 
     const io = new IntersectionObserver(([e]) => {
@@ -528,7 +531,7 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
       // Phones and portrait tablets get the stacked layout (CSS uses the same test).
       const isNarrow = (w: number, h: number) => w < 760 || w / h < 0.9
       let narrow = isNarrow(window.innerWidth, window.innerHeight)
-      let keys = poses(narrow, { cx: 1, s: 1, lcx: 0.6, ls: 0.9 })
+      let keys = poses({ y: [0, 0, 0, 0], s: [1, 1, 0.8, 1], lx: 0 })
       const resize = () => {
         const w = pin.clientWidth
         const h = pin.clientHeight
@@ -538,34 +541,45 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         camera.aspect = w / h
         camera.fov = narrow ? 38 : 30
         camera.updateProjectionMatrix()
-        // World units per pixel at the model's depth, then the free space
-        // between the copy's right edge and the chapter rail.
-        const halfW = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect
-        const ppu = w / (2 * halfW)
-        const pinLeft = pin.getBoundingClientRect().left
-        const copy = pin.querySelector<HTMLElement>('.tc-ch')
-        const copyRight = copy ? copy.getBoundingClientRect().right - pinLeft : w * 0.4
-        const rail = pin.querySelector<HTMLElement>('.tc-rail')
-        const railLeft = rail ? rail.getBoundingClientRect().left - pinLeft : w - 140
-        const left = copyRight + w * 0.03
-        const right = railLeft - w * 0.02
-        const room = Math.max(200, right - left)
-        const toWorld = (px: number) => ((px / w) * 2 - 1) * halfW
-        const sizePx = Math.min(room * 0.7, h * 0.62)
-        // Exploded: the labels take about 250 px to the right of the model.
-        const labelRoom = 250
-        const lRoom = Math.max(160, room - labelRoom)
-        const lSizePx = Math.min(lRoom * 0.82, h * 0.42)
-        keys = poses(narrow, {
-          cx: toWorld((left + right) / 2),
-          s: sizePx / (1.7 * ppu),
-          lcx: toWorld(left + lRoom / 2 + w * 0.01),
-          ls: lSizePx / (1.7 * ppu),
-        })
+        // World units per pixel at the model's depth, then the free band
+        // each chapter leaves between its head copy and its foot copy.
+        const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
+        const ppu = h / (2 * halfH)
+        const pinTop = pin.getBoundingClientRect().top
+        const chapters = pin.querySelectorAll<HTMLElement>('.tc-ch')
+        // How much of the band the model may fill, per chapter: the tap rings
+        // and the exploded stack need more air than the plate alone.
+        const fill = [0.84, 0.66, 0.74, 0.8]
+        const maxW = [0.36, 0.3, 0.3, 0.3]
+        setOffset()
+        // The exploded view's labels need this much to the model's right.
+        const labelRoom = narrow ? 130 : 270
+        const y: number[] = []
+        const sz: number[] = []
+        for (let i = 0; i < CHAPTERS.length; i++) {
+          const el = chapters[i]
+          const head = el?.querySelector<HTMLElement>('.tc-ch-head')
+          const foot = el?.querySelector<HTMLElement>('.tc-ch-foot')
+          const top = (head ? head.getBoundingClientRect().bottom - pinTop : h * 0.3) + Math.max(12, h * 0.02)
+          const bottom = (foot ? foot.getBoundingClientRect().top - pinTop : h) - Math.max(16, h * (foot ? 0.02 : 0.07))
+          const band = Math.max(120, bottom - top)
+          const room = i === 2 ? (narrow ? w - labelRoom - 16 : w - labelRoom * 2) : w
+          // The exploded view reads about 1.4 times its plate width across.
+          const share = narrow ? (i === 2 ? 0.58 : 0.78) : maxW[i]
+          const px = Math.min(band * fill[i], room * share, 560)
+          y.push((1 - ((top + bottom) / 2 / h) * 2) * halfH)
+          sz.push(px / (1.7 * ppu))
+        }
+        keys = poses({ y, s: sz, lx: -(labelRoom * (narrow ? 0.42 : 0.45)) / ppu })
       }
       resize()
       const ro = new ResizeObserver(resize)
       ro.observe(pin)
+      // Chapter copy reflows when Montserrat arrives or lines wrap.
+      pin.querySelectorAll('.tc-ch-head, .tc-ch-foot').forEach(el => ro.observe(el))
+      document.fonts?.ready.then(() => {
+        if (!disposed) resize()
+      })
 
       const v3 = new THREE.Vector3()
       let last = performance.now()
@@ -708,38 +722,40 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
           <div key={CHAPTERS[i].id} className={`tc-ch tc-ch-${CHAPTERS[i].id}`} data-on={active === i ? '' : undefined} inert={active !== i}>
             {c}
             {CHAPTERS[i].id === 'make' ? (
-              <div className="tc-picker tc-fade" style={{ ['--i' as string]: 2 }}>
-                <div className="tc-picker-row" role="radiogroup" aria-label="Colour">
-                  {SWATCHES.map((s, si) => (
-                    <button
-                      key={s.hex}
-                      type="button"
-                      role="radio"
-                      aria-checked={color === si}
-                      aria-label={s.name}
-                      title={s.name}
-                      tabIndex={active === i ? 0 : -1}
-                      className="tc-swatch"
-                      style={{ ['--sw' as string]: s.hex }}
-                      onClick={() => chooseColor(si)}
-                    />
-                  ))}
-                </div>
-                <div className="tc-picker-name">{SWATCHES[color].name} <span>{SWATCHES[color].hex}</span></div>
-                <div className="tc-picker-row" role="radiogroup" aria-label="Material">
-                  {MATERIALS.map((m, mi) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={material === mi}
-                      tabIndex={active === i ? 0 : -1}
-                      className="tc-chip"
-                      onClick={() => chooseMaterial(mi)}
-                    >
-                      {m.name}
-                    </button>
-                  ))}
+              <div className="tc-ch-foot">
+                <div className="tc-picker tc-fade" style={{ ['--i' as string]: 2 }}>
+                  <div className="tc-picker-row" role="radiogroup" aria-label="Colour">
+                    {SWATCHES.map((s, si) => (
+                      <button
+                        key={s.hex}
+                        type="button"
+                        role="radio"
+                        aria-checked={color === si}
+                        aria-label={s.name}
+                        title={s.name}
+                        tabIndex={active === i ? 0 : -1}
+                        className="tc-swatch"
+                        style={{ ['--sw' as string]: s.hex }}
+                        onClick={() => chooseColor(si)}
+                      />
+                    ))}
+                  </div>
+                  <div className="tc-picker-name">{SWATCHES[color].name} <span>{SWATCHES[color].hex}</span></div>
+                  <div className="tc-picker-row" role="radiogroup" aria-label="Material">
+                    {MATERIALS.map((m, mi) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={material === mi}
+                        tabIndex={active === i ? 0 : -1}
+                        className="tc-chip"
+                        onClick={() => chooseMaterial(mi)}
+                      >
+                        {m.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             ) : null}
@@ -755,7 +771,6 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
           ))}
         </nav>
 
-        <div className="tc-hint" data-hidden={active === 0 ? undefined : ''} aria-hidden="true">scroll</div>
       </div>
     </section>
   )

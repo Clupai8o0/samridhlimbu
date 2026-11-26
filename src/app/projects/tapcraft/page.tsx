@@ -138,7 +138,8 @@ export default function TapcraftPage() {
     <PageShell jsonLd={pageJsonLd(metadata)}>
       <div data-stagger className={`tc ${montserrat.variable}`}>
 
-        <div className="tc-wrap" style={{ paddingTop: 36 }}>
+        {/* Sits over the top of the stage, so the hero fills the first screen. */}
+        <div className="tc-wrap tc-top" style={{ paddingTop: 36 }}>
           <PageHeader />
           <nav data-stagger-item aria-label="Breadcrumb" className="tc-crumb">
             <Link href="/projects">Projects</Link>
@@ -161,23 +162,27 @@ export default function TapcraftPage() {
           >
             {[
               <div key="hero">
-                <p className="tc-kicker tc-fade" style={{ ['--i' as string]: 0 }}>
-                  Co-founder · Feb – Oct 2026 · <span className="tc-ended">ended</span>
-                </p>
-                <h1 className="tc-title">
-                  <span className="sr-only">TapCraft Studio</span>
-                  <span className="tc-line" style={{ ['--i' as string]: 0 }}><Wordmark className="tc-wm" /></span>
-                </h1>
-                <p className="tc-lede tc-fade" style={{ ['--i' as string]: 2 }}>
-                  I co-founded a Melbourne studio that 3D-prints NFC keychains, and built its store: Next.js 16 on Shopify&apos;s Storefront API.
-                </p>
-                <div className="tc-actions tc-fade" style={{ ['--i' as string]: 3 }}>
-                  <a href="https://tapcraft.shop" target="_blank" rel="noopener noreferrer" className="tc-btn tc-btn-primary">Visit tapcraft.shop <Icon name="external" size={13} /></a>
-                  <a href="#story" className="tc-btn tc-btn-text">Read the case study <span aria-hidden="true">↓</span></a>
+                <div className="tc-ch-head">
+                  <p className="tc-kicker tc-fade" style={{ ['--i' as string]: 0 }}>
+                    Co-founder · Feb – Oct 2026 · <span className="tc-ended">ended</span>
+                  </p>
+                  <h1 className="tc-title">
+                    <span className="sr-only">TapCraft Studio</span>
+                    <span className="tc-line" style={{ ['--i' as string]: 0 }}><Wordmark className="tc-wm" /></span>
+                  </h1>
+                </div>
+                <div className="tc-ch-foot">
+                  <p className="tc-lede tc-fade" style={{ ['--i' as string]: 2 }}>
+                    I co-founded a Melbourne studio that 3D-prints NFC keychains, and built its store: Next.js 16 on Shopify&apos;s Storefront API.
+                  </p>
+                  <div className="tc-actions tc-fade" style={{ ['--i' as string]: 3 }}>
+                    <a href="https://tapcraft.shop" target="_blank" rel="noopener noreferrer" className="tc-btn tc-btn-primary">Visit tapcraft.shop <Icon name="external" size={13} /></a>
+                    <a href="#story" className="tc-btn tc-btn-text">Read the case study <span aria-hidden="true">↓</span></a>
+                  </div>
                 </div>
               </div>,
 
-              <div key="tap">
+              <div key="tap" className="tc-ch-head">
                 <p className="tc-kicker tc-fade"><b>01</b>The product</p>
                 <h2 className="tc-h">
                   <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Tap it on a phone.</span></span>
@@ -188,7 +193,7 @@ export default function TapcraftPage() {
                 </p>
               </div>,
 
-              <div key="layers">
+              <div key="layers" className="tc-ch-head">
                 <p className="tc-kicker tc-fade"><b>02</b>Three layers</p>
                 <h2 className="tc-h">
                   <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Sized by a script,</span></span>
@@ -199,7 +204,7 @@ export default function TapcraftPage() {
                 </p>
               </div>,
 
-              <div key="make">
+              <div key="make" className="tc-ch-head">
                 <p className="tc-kicker tc-fade"><b>03</b>Make one</p>
                 <h2 className="tc-h">
                   <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Pick a colour.</span></span>
@@ -290,7 +295,7 @@ export default function TapcraftPage() {
             {/* The store */}
             <section className="tc-section">
               <div className="section-label">The store</div>
-              <div className="tc-split tc-flip" style={{ marginBottom: 48 }}>
+              <div className="tc-split" style={{ marginBottom: 48 }}>
                 <div>
                   <h2 className="tc-h">Shopify keeps the money. The site keeps the rest.</h2>
                   <p className="tc-body">
@@ -327,7 +332,7 @@ export default function TapcraftPage() {
                       <p className="tc-body">{d.note}</p>
                     </div>
                     {d.art ? (
-                      <Image className="tc-card-art" src={d.art.src} alt={d.art.alt} width={1152} height={864} sizes="220px" />
+                      <Image className="tc-card-art" src={d.art.src} alt={d.art.alt} width={1152} height={864} sizes="(max-width: 999px) 100vw, 900px" />
                     ) : d.glyph ? (
                       <div className="tc-card-glyph" aria-hidden="true">
                         <div>{d.glyph.big}<small>{d.glyph.small}</small></div>

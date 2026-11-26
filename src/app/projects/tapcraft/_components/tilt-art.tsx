@@ -32,7 +32,7 @@ export function TiltArt({ src, alt, tag, priority = false }: { src: string; alt:
 
   return (
     <figure ref={ref} className="tc-art" onPointerMove={onMove} onPointerLeave={onLeave}>
-      <Image src={src} alt={alt} width={1152} height={864} sizes="(max-width: 859px) 100vw, 460px" preload={priority} />
+      <Image src={src} alt={alt} width={1152} height={864} sizes="(max-width: 999px) 100vw, 912px" preload={priority} />
       {tag ? <figcaption className="tc-art-tag">{tag}</figcaption> : null}
     </figure>
   )
