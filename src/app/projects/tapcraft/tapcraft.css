@@ -4,8 +4,12 @@
   --tc-blue: #1e73ff;
   --tc-copper: #dc7f38;
   --tc-wide: 1080px;
-  --tc-display: var(--font-manrope), Manrope, sans-serif;
-  --tc-sans: var(--font-inter), Inter, sans-serif;
+  --tc-display: var(--font-montserrat), Montserrat, sans-serif;
+  --tc-sans: var(--font-montserrat), Montserrat, sans-serif;
+  /* The store's accent, on this page only. */
+  --accent: #1e73ff;
+  --accent-dim: #165fe0;
+  --accent-soft: rgba(30, 115, 255, 0.14);
   --tc-mono: var(--font-mono), "JetBrains Mono", monospace;
 }
 
@@ -114,21 +118,32 @@
 }
 .tc-kicker b { color: var(--accent); font-weight: 400; }
 
-.tc-title {
+.tc-title { margin: 0 0 26px; line-height: 1; }
+
+/* The traced wordmark. STUDIO is live text in Montserrat, spaced like the logo. */
+.tc-wm { display: block; width: clamp(250px, 32vw, 470px); container-type: inline-size; }
+.tc-wm svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tc-wm-studio {
+  display: block;
+  margin-top: 1.5cqi;
+  padding-left: 9cqi;
+  text-align: center;
   font-family: var(--tc-display);
-  font-weight: 800;
-  font-size: clamp(40px, 6.4vw, 92px);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  font-weight: 600;
+  font-size: 6.4cqi;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
   color: var(--fg);
-  margin: 0 0 20px;
+}
+@media (max-width: 759px), (max-aspect-ratio: 9/10) {
+  .tc-wm { width: min(300px, 74vw); }
 }
 .tc-h {
   font-family: var(--tc-display);
   font-weight: 700;
-  font-size: clamp(30px, 3.8vw, 52px);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   color: var(--fg);
   margin: 0 0 18px;
 }

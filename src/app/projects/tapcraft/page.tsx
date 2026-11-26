@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Montserrat } from 'next/font/google'
 import Image from 'next/image'
 import Link from 'next/link'
 import { PageShell } from '@/components/page-shell'
@@ -10,6 +11,7 @@ import { CodePre } from '@/components/code-pre'
 import { PROJECTS } from '@/lib/data'
 import { KeychainStage } from './_components/keychain-stage'
 import { TiltArt } from './_components/tilt-art'
+import { Wordmark } from './_components/wordmark'
 import './tapcraft.css'
 
 const DESCRIPTION =
@@ -33,6 +35,14 @@ export const metadata: Metadata = {
     images: ['/projects/tapcraft/configurator.webp'],
   },
 }
+
+// The store's own typeface (tapcraft.shop sets headings and body in Montserrat).
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-montserrat',
+  display: 'swap',
+})
 
 const AMBER = '#fb923c'
 
@@ -107,19 +117,19 @@ const DECISIONS: { pick: string; over: string; note: string; art?: { src: string
     pick: 'A Shopify cart',
     over: 'a cart kept by the site',
     note: 'The site keeps only the cart ID in localStorage. After every add, update or remove, Shopify sends the whole cart back with its lines, prices and checkout URL, and the drawer shows that.',
-    art: { src: '/projects/tapcraft/art/store.webp', alt: 'Illustration: a dark parcel, lid open, with a blue keychain tag resting on top' },
+    art: { src: '/projects/tapcraft/art/store.webp', alt: 'Illustration: an open black box holding a blue keychain tag on a steel ring' },
   },
   {
     pick: 'An affiliate ID on the checkout link',
     over: 'losing the referral at checkout',
     note: 'Checkout runs on Shopify\'s domain, so the referral would be lost on the way there. The cart adds UpPromote\'s linker value to the checkout URL before it redirects.',
-    art: { src: '/projects/tapcraft/art/link.webp', alt: 'Illustration: a graphite chain link and a blue chain link joined by a small copper ring' },
+    art: { src: '/projects/tapcraft/art/link.webp', alt: 'Illustration: a blue chain link and a chrome chain link joined by a copper ring' },
   },
   {
     pick: 'A keychain modelled by script',
     over: 'modelling it by hand',
-    note: 'For the B2B rebuild, a 510-line Blender Python script builds the keychain in millimetres: a top plate with a TC relief, a 25 mm NTAG215 inlay and a base with a pocket for it. It exports a Draco-compressed GLB, so changing a size means running the script again. That GLB is the model at the top of this page.',
-    art: { src: '/projects/tapcraft/art/batch.webp', alt: 'Illustration: a tray of twelve identical blue keychain tags with copper rings, laid out in rows' },
+    note: 'For the B2B rebuild, a 510-line Blender Python script builds the keychain in millimetres: a top plate with a TC relief, a 25 mm NTAG215 inlay and a base with a pocket for it. It exports a Draco-compressed GLB, so changing a size means running the script again. The keychain at the top of this page is built to the same sizes, with the brand icon as its relief.',
+    art: { src: '/projects/tapcraft/art/batch.webp', alt: 'Illustration: a black tray of blue keychain tags and steel rings, laid out in rows' },
   },
 ]
 
@@ -128,7 +138,7 @@ export default function TapcraftPage() {
 
   return (
     <PageShell jsonLd={pageJsonLd(metadata)}>
-      <div data-stagger className="tc">
+      <div data-stagger className={`tc ${montserrat.variable}`}>
 
         <div className="tc-wrap" style={{ paddingTop: 36 }}>
           <PageHeader />
@@ -156,8 +166,8 @@ export default function TapcraftPage() {
                   <span className="pill" style={{ color: AMBER, borderColor: 'rgba(251,146,60,0.3)' }}>○ ended · Feb–Oct 2026</span>
                 </p>
                 <h1 className="tc-title">
-                  <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>TapCraft</span></span>
-                  <span className="tc-line" style={{ ['--i' as string]: 1 }}><span>Studio</span></span>
+                  <span className="sr-only">TapCraft Studio</span>
+                  <span className="tc-line" style={{ ['--i' as string]: 0 }}><Wordmark className="tc-wm" /></span>
                 </h1>
                 <p className="tc-lede tc-fade" style={{ ['--i' as string]: 2 }}>
                   I co-founded a Melbourne studio that 3D-prints NFC keychains, and built its store: Next.js 16 on Shopify&apos;s Storefront API.
@@ -182,11 +192,11 @@ export default function TapcraftPage() {
               <div key="layers">
                 <p className="tc-kicker tc-fade"><b>02</b> · three layers</p>
                 <h2 className="tc-h">
-                  <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Modelled by</span></span>
-                  <span className="tc-line" style={{ ['--i' as string]: 1 }}><span>a script, in mm.</span></span>
+                  <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Sized by a script,</span></span>
+                  <span className="tc-line" style={{ ['--i' as string]: 1 }}><span>in millimetres.</span></span>
                 </h2>
                 <p className="tc-lede tc-fade" style={{ ['--i' as string]: 2 }}>
-                  This is the real model from the B2B rebuild: a 510-line Blender Python script builds it and exports a 92 KB GLB. Here its layers are pulled apart.
+                  Built here to the B2B rebuild&apos;s Blender script: a 40 mm plate, a 2.2 mm base with a pocket, a 25 mm NTAG215 inlay with six antenna loops, and a 1.8 mm top. The relief is the TapCraft icon.
                 </p>
               </div>,
 
@@ -231,7 +241,7 @@ export default function TapcraftPage() {
                     The product is a 3D-printed keychain with an NFC chip inside: tap it on a phone and it opens a link. TapCraft sold them from Melbourne through a Shopify store I built on a Claude Code scaffold, starting in February 2026.
                   </p>
                 </div>
-                <TiltArt src="/projects/tapcraft/art/print.webp" alt="Illustration: a small 3D printer laying the first blue outline of a rounded-square tag" tag="illustration" />
+                <TiltArt src="/projects/tapcraft/art/print.webp" alt="Illustration: a glossy black 3D printer head drawing the first blue outline of a rounded-square tag" tag="illustration" />
               </div>
             </section>
 
@@ -288,7 +298,7 @@ export default function TapcraftPage() {
                     Products come from the Storefront API over GraphQL, including custom fields for the material, NFC chip, production time and size. The cart is a Shopify cart. Product pages add lines and the drawer updates and removes them, all through the Cart API, and the Checkout button sends the buyer to Shopify&apos;s own checkout page with any affiliate ID attached.
                   </p>
                 </div>
-                <TiltArt src="/projects/tapcraft/art/store.webp" alt="Illustration: a dark parcel, lid open, with a blue keychain tag resting on top" tag="illustration" />
+                <TiltArt src="/projects/tapcraft/art/store.webp" alt="Illustration: an open black box holding a blue keychain tag on a steel ring" tag="illustration" />
               </div>
               <div data-reveal style={{ marginBottom: 48, maxWidth: 760 }}>
                 <CodePre style={CODE} code={CHECKOUT_CODE} lang="tsx" />

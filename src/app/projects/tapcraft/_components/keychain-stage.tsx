@@ -2,9 +2,9 @@
 
 /*
  * The TapCraft scroll stage: one WebGL canvas pinned for four viewport heights
- * while the copy changes over it. The model is the real keychain from the B2B
- * rebuild (hero-keychain-tc.glb, made by a 510-line Blender script); this page
- * only moves its layers apart and recolours its shells.
+ * while the copy changes over it. The keychain is built here in three.js to
+ * the B2B rebuild's Blender script sizes, with the traced brand icon as its
+ * relief; this page moves its layers apart and recolours its shells.
  *
  * Motion ideas come from the morgue vault, rebuilt without GSAP or Lenis:
  * - cg-silenceo / cg-offficestud: canvas behind scrolling copy, slow float,
@@ -18,10 +18,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type * as THREE_NS from 'three'
+import type { SVGResult } from 'three/examples/jsm/loaders/SVGLoader.js'
 
 type Three = typeof THREE_NS
-
-const MODEL_URL = '/projects/tapcraft/3d/keychain-tc.glb'
 
 // The store configurator's own presets (ColorSelector.tsx, ThreeDViewerCanvas.tsx).
 export const SWATCHES = [
@@ -65,8 +64,8 @@ function poses(narrow: boolean): { at: number; p: Pose }[] {
   const side = narrow ? 0 : 1
   const hero: Pose = { rx: HALF_PI - 0.42, ry: -0.55, rz: 0.12, x: 1.0 * side, y: narrow ? 0.75 : 0, s: narrow ? 0.92 : 1.2, explode: 0, rings: 0, spin: 0 }
   const tap: Pose = { rx: HALF_PI - 0.08, ry: 0.05, rz: 0, x: 1.0 * side, y: narrow ? 0.7 : 0.05, s: narrow ? 1.0 : 0.95, explode: 0, rings: 1, spin: 0 }
-  const layers: Pose = { rx: 0.62, ry: -0.7, rz: 0, x: 0.75 * side - (narrow ? 0.25 : 0), y: narrow ? 0.55 : -0.05, s: narrow ? 0.95 : 0.95, explode: 1, rings: 0, spin: 0 }
-  const make: Pose = { rx: HALF_PI - 0.3, ry: -0.3, rz: 0.05, x: 1.2 * side, y: narrow ? 0.85 : 0, s: narrow ? 0.95 : 1.0, explode: 0, rings: 0, spin: 1 }
+  const layers: Pose = { rx: 0.62, ry: -0.7, rz: 0, x: 0.62 * side - (narrow ? 0.2 : 0), y: narrow ? 0.55 : -0.05, s: narrow ? 0.78 : 0.95, explode: 1, rings: 0, spin: 0 }
+  const make: Pose = { rx: HALF_PI - 0.3, ry: -0.3, rz: 0.05, x: 1.2 * side, y: narrow ? 0.85 : 0, s: narrow ? 0.86 : 1.0, explode: 0, rings: 0, spin: 1 }
   return [
     { at: 0, p: hero }, { at: 0.15, p: hero },
     { at: 0.26, p: tap }, { at: 0.4, p: tap },
@@ -108,17 +107,214 @@ function chapterAt(v: number) {
   return 0
 }
 
+// The keychain in millimetres. Sizes are the B2B Blender script's PARAMS
+// (tapcraft-v3/scripts/blender/hero-keychain-tc.py); the relief on top is the
+// brand icon, traced from tapcraft-icon.png, in place of the script's TC and ∞.
+const P = {
+  size: 40, corner: 8, bevel: 0.4,
+  base: 2.2, floor: 0.7, pocketR: 12.9, top: 1.8, raise: 0.7,
+  tagR: 12.5, tagT: 0.25, loops: 6, loopMin: 3, loopMax: 11, wire: 0.18, ic: 1.8, icH: 0.35,
+  holeR: 2, holeInset: 6, ringR: 3, ringT: 0.5, ringOut: 4,
+  gap: 11, logoScale: 0.78,
+  height: 2.2 + 1.8 + 0.7,
+}
+
+const ICON_URL = '/projects/tapcraft/3d/tapcraft-icon.svg'
+
+// Colours sampled from the icon: the C runs from cyan at the top to blue.
+const C_TOP = '#5fdcff'
+const C_BOTTOM = '#2468ff'
+const SWOOSH = '#2f86ff'
+
+type Shape = THREE_NS.Shape
+
+function plateShape(THREE: Three, inset: number, holes: { x: number; y: number; r: number }[]): Shape
+{
+  const h = P.size / 2 - inset
+  const r = P.corner - inset
+  const s = new THREE.Shape()
+  s.moveTo(-h + r, -h)
+  s.lineTo(h - r, -h)
+  s.absarc(h - r, -h + r, r, -HALF_PI, 0, false)
+  s.lineTo(h, h - r)
+  s.absarc(h - r, h - r, r, 0, HALF_PI, false)
+  s.lineTo(-h + r, h)
+  s.absarc(-h + r, h - r, r, HALF_PI, Math.PI, false)
+  s.lineTo(-h, -h + r)
+  s.absarc(-h + r, -h + r, r, Math.PI, Math.PI * 1.5, false)
+  for (const c of holes) {
+    const hole = new THREE.Path()
+    hole.absarc(c.x, c.y, c.r + inset, 0, Math.PI * 2, true)
+    s.holes.push(hole)
+  }
+  return s
+}
+
+// One shell layer: the plate outline extruded upward from y = bottom, with
+// the same soft 0.4 mm rim the Blender script bevels on.
+function shellLayer(THREE: Three, mat: THREE_NS.Material, bottom: number, thick: number, holes: { x: number; y: number; r: number }[])
+{
+  const bt = Math.min(P.bevel, thick / 3)
+  const geo = new THREE.ExtrudeGeometry(plateShape(THREE, P.bevel, holes), {
+    depth: thick - bt * 2,
+    bevelEnabled: true,
+    bevelThickness: bt,
+    bevelSize: P.bevel,
+    bevelSegments: 5,
+    curveSegments: 28,
+  })
+  geo.translate(0, 0, bt)
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.rotation.x = -HALF_PI
+  mesh.position.y = bottom
+  return mesh
+}
+
+function buildKeychain(THREE: Three, shellMat: THREE_NS.Material)
+{
+  const model = new THREE.Group()
+  const base = new THREE.Group()
+  const tag = new THREE.Group()
+  const top = new THREE.Group()
+  model.add(base, tag, top)
+
+  // Hole in the upper-right corner, 6 mm in from each edge (plate x/y, y = up the icon).
+  const hc = P.size / 2 - P.holeInset
+  const hole = { x: hc, y: hc, r: P.holeR }
+
+  base.add(shellLayer(THREE, shellMat, 0, P.floor, [hole]))
+  base.add(shellLayer(THREE, shellMat, P.floor, P.base - P.floor, [hole, { x: 0, y: 0, r: P.pocketR }]))
+  top.add(shellLayer(THREE, shellMat, P.base, P.top, [hole]))
+
+  // NTAG215 inlay: a 25 mm disc, six antenna loops and the IC, seated in the pocket.
+  const substrate = new THREE.MeshPhysicalMaterial({ roughness: 0.55, clearcoat: 0.3 })
+  substrate.color.setRGB(0.92, 0.78, 0.58, THREE.LinearSRGBColorSpace)
+  const copper = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.22 })
+  copper.color.setRGB(0.86, 0.5, 0.22, THREE.LinearSRGBColorSpace)
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(P.tagR, P.tagR, P.tagT, 96), substrate)
+  disc.position.y = P.floor + P.tagT / 2
+  tag.add(disc)
+  const loopY = P.floor + P.tagT + P.wire / 2
+  for (let i = 0; i < P.loops; i++) {
+    const r = P.loopMin + (P.loopMax - P.loopMin) * (i / (P.loops - 1))
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(r, P.wire / 2, 8, 120), copper)
+    loop.rotation.x = HALF_PI
+    loop.position.y = loopY
+    tag.add(loop)
+  }
+  const ic = new THREE.Mesh(new THREE.BoxGeometry(P.ic, P.icH, P.ic), new THREE.MeshPhysicalMaterial({ color: 0x0a0a0a, roughness: 0.4, clearcoat: 0.6 }))
+  ic.rotation.y = Math.PI / 4
+  ic.position.y = loopY
+  tag.add(ic)
+
+  // Split ring through the corner hole, pushed 4 mm out along the diagonal.
+  // Plate y maps to model -z, so the upper-right corner is (+x, -z).
+  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xe9ecf2, metalness: 1, roughness: 0.07 })
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(P.ringR, P.ringT, 24, 96), chrome)
+  const d = P.ringOut / Math.SQRT2
+  ring.position.set(hc + d, P.base + P.top / 2, -(hc + d))
+  ring.rotation.y = Math.PI / 4
+  top.add(ring)
+
+  return { model, base, tag, top }
+}
+
+type SVGPaths = SVGResult['paths']
+
+// The icon's traced paths, extruded 0.7 mm above the top shell like the
+// script's relief: a white T, the C with its cyan-to-blue run, the blue swoosh
+// and sparkles. Glossy enamel, so the studio strips slide across them.
+function buildLogo(THREE: Three, SVGLoader: typeof import('three/examples/jsm/loaders/SVGLoader.js').SVGLoader, paths: SVGPaths)
+{
+  const group = new THREE.Group()
+  const s = (P.size / 500) * P.logoScale
+  const bt = 0.16
+  const enamel = { roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.5 }
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.16, ...enamel })
+  const blue = new THREE.MeshPhysicalMaterial({ color: SWOOSH, metalness: 0.15, ...enamel })
+  const grad = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, metalness: 0.15, ...enamel })
+  const top = new THREE.Color(C_TOP)
+  const bottom = new THREE.Color(C_BOTTOM)
+  const c = new THREE.Color()
+  // The C's own span in the icon, in px: rows 84 to 327.
+  const cTop = (84 - 250) * s
+  const cBottom = (327 - 250) * s
+
+  for (const path of paths) {
+    const parent = (path.userData?.node as Element | undefined)?.parentElement?.id
+    const geo = new THREE.ExtrudeGeometry(SVGLoader.createShapes(path), {
+      depth: P.raise - bt * 2,
+      bevelEnabled: true,
+      bevelThickness: bt,
+      bevelSize: 2.2,
+      bevelOffset: -2.2,
+      bevelSegments: 4,
+      curveSegments: 10,
+    })
+    geo.translate(-250, -250, bt)
+    geo.scale(s, s, 1)
+    let mat: THREE_NS.Material = parent === 'white' ? white : blue
+    if (parent === 'c') {
+      const pos = geo.getAttribute('position')
+      const col = new Float32Array(pos.count * 3)
+      for (let i = 0; i < pos.count; i++) {
+        c.copy(top).lerp(bottom, clamp01((pos.getY(i) - cTop) / (cBottom - cTop)))
+        col[i * 3] = c.r
+        col[i * 3 + 1] = c.g
+        col[i * 3 + 2] = c.b
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3))
+      mat = grad
+    }
+    // +90° about x: SVG y (down the icon) becomes model +z, extrusion goes down,
+    // so the relief sits on the top shell from P.base + P.top up by P.raise.
+    const mesh = new THREE.Mesh(geo, mat)
+    mesh.rotation.x = HALF_PI
+    mesh.position.y = P.base + P.top + P.raise
+    group.add(mesh)
+  }
+  return group
+}
+
+// A black studio with soft strip lights, baked into the environment map.
+// The black resin shell and the enamel relief read as glossy because these
+// strips reflect across them as the keychain turns.
+function studioScene(THREE: Three)
+{
+  const scene = new THREE.Scene()
+  const room = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: 0x030405, side: THREE.BackSide }))
+  scene.add(room)
+  const strip = (w: number, h: number, power: number, pos: [number, number, number], tint = 0xffffff) => {
+    const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
+    m.color.set(tint).multiplyScalar(power)
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m)
+    mesh.position.set(...pos)
+    mesh.lookAt(0, 0, 0)
+    scene.add(mesh)
+  }
+  strip(9, 0.7, 2.4, [0, 5.4, 4.8])
+  strip(12, 4, 0.45, [0, 9, -2])
+  strip(0.7, 8, 5, [-6.5, 0.5, 3])
+  strip(0.5, 8, 3.6, [6.5, 0, -1.5])
+  strip(7, 2, 1.6, [0, -1, -9], 0x4d8dff)
+  strip(5, 0.8, 0.7, [2.5, -5.5, 5.5])
+  return scene
+}
+
+const DEFAULT_COLOR = SWATCHES.findIndex(s => s.name === 'Black')
+const DEFAULT_MATERIAL = MATERIALS.findIndex(m => m.id === 'resin')
+
 export function KeychainStage({ fallback, children }: { fallback: React.ReactNode; children: React.ReactNode[] })
 {
   const rootRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const labelRefs = useRef<(HTMLDivElement | null)[]>([])
   const pinRef = useRef<HTMLDivElement>(null)
-  const pick = useRef({ color: SWATCHES[0].hex as string, material: 0 })
+  const pick = useRef({ color: SWATCHES[DEFAULT_COLOR].hex as string, material: DEFAULT_MATERIAL })
   const [active, setActive] = useState(0)
   const [ready, setReady] = useState<'loading' | 'ok' | 'failed'>('loading')
-  const [color, setColor] = useState(0)
-  const [material, setMaterial] = useState(0)
+  const [color, setColor] = useState(DEFAULT_COLOR)
+  const [material, setMaterial] = useState(DEFAULT_MATERIAL)
 
   const chooseColor = useCallback((i: number) => {
     setColor(i)
@@ -186,44 +382,50 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         setReady('failed')
         return
       }
-      const [THREE, { GLTFLoader }, { DRACOLoader }, { RoomEnvironment }] = await Promise.all([
+      const [THREE, { SVGLoader }] = await Promise.all([
         import('three'),
-        import('three/examples/jsm/loaders/GLTFLoader.js'),
-        import('three/examples/jsm/loaders/DRACOLoader.js'),
-        import('three/examples/jsm/environments/RoomEnvironment.js'),
+        import('three/examples/jsm/loaders/SVGLoader.js'),
       ])
       if (disposed) return
-      run(THREE as Three, GLTFLoader, DRACOLoader, RoomEnvironment)
+      run(THREE as Three, SVGLoader)
     }
 
     const run = (
       THREE: Three,
-      GLTFLoader: typeof import('three/examples/jsm/loaders/GLTFLoader.js').GLTFLoader,
-      DRACOLoader: typeof import('three/examples/jsm/loaders/DRACOLoader.js').DRACOLoader,
-      RoomEnvironment: typeof import('three/examples/jsm/environments/RoomEnvironment.js').RoomEnvironment,
+      SVGLoader: typeof import('three/examples/jsm/loaders/SVGLoader.js').SVGLoader,
     ) => {
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
       renderer.setClearColor(0x000000, 0)
-      renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 0.9
+      renderer.toneMapping = THREE.NeutralToneMapping
+      renderer.toneMappingExposure = 1.0
       renderer.outputColorSpace = THREE.SRGBColorSpace
 
       const scene = new THREE.Scene()
       const pmrem = new THREE.PMREMGenerator(renderer)
-      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+      const studio = studioScene(THREE)
+      const envTex = pmrem.fromScene(studio, 0.02).texture
+      studio.traverse((o) => {
+        const m = o as THREE_NS.Mesh
+        if (m.isMesh) {
+          m.geometry.dispose()
+          ;(m.material as THREE_NS.Material).dispose()
+        }
+      })
       scene.environment = envTex
-      scene.environmentIntensity = 0.35
+      scene.environmentIntensity = 1
 
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
       camera.position.set(0, 0, 7.5)
 
-      const key = new THREE.DirectionalLight(0xffffff, 1.6)
+      // The studio does the lighting; these only add a cool rim and the
+      // pointer's own light, which leads the tilt (cg-silver-pinewood).
+      const key = new THREE.DirectionalLight(0xffffff, 1.1)
       key.position.set(-3, 4, 5)
       scene.add(key)
-      const rim = new THREE.DirectionalLight(0x7aa7ff, 1.1)
+      const rim = new THREE.DirectionalLight(0x7aa7ff, 0.9)
       rim.position.set(4, -1, -4)
       scene.add(rim)
-      const cursorLight = new THREE.PointLight(0xffffff, 2.2, 7.5, 2)
+      const cursorLight = new THREE.PointLight(0xffffff, 1.4, 7.5, 2)
       cursorLight.position.set(0, 0, 2.6)
       scene.add(cursorLight)
 
@@ -233,8 +435,8 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
       pivot.add(spinner)
       scene.add(pivot)
 
-      const shellMat = new THREE.MeshPhysicalMaterial({ color: SWATCHES[0].hex, roughness: 0.5, metalness: 0.1 })
-      const shellColor = new THREE.Color(SWATCHES[0].hex)
+      const shellMat = new THREE.MeshPhysicalMaterial({ color: SWATCHES[DEFAULT_COLOR].hex, ...MATERIALS[DEFAULT_MATERIAL].props })
+      const shellColor = new THREE.Color(SWATCHES[DEFAULT_COLOR].hex)
       const tmpColor = new THREE.Color()
 
       // Three NFC rings that leave the chip while the Tap chapter is on.
@@ -249,69 +451,34 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         rings.push(r)
       }
 
-      // Layer groups, so the explode can move them apart in the model's own Y.
-      const layers = { top: [] as THREE_NS.Object3D[], tag: [] as THREE_NS.Object3D[] }
-      const base = new Map<THREE_NS.Object3D, number>()
-      const anchors: THREE_NS.Vector3[] = []
-      let gap = 0
-      let model: THREE_NS.Object3D | null = null
-      let anchorParent: THREE_NS.Object3D | null = null
+      // The keychain, in millimetres, from the Blender script's PARAMS.
+      const kc = buildKeychain(THREE, shellMat)
+      const k = 1.7 / P.size
+      kc.model.position.y = -P.height / 2
+      const wrap = new THREE.Group()
+      wrap.add(kc.model)
+      wrap.scale.setScalar(k)
+      spinner.add(wrap)
+      for (const r of rings) {
+        r.position.set(0, (P.height / 2) * k + 0.03, 0)
+        spinner.add(r)
+      }
+      // Label anchors in the model's own mm: right edges of top, inlay and base.
+      const half = P.size / 2
+      const anchors = [
+        new THREE.Vector3(half * 0.92, 3.1, 0),
+        new THREE.Vector3(P.tagR, 0.9, 0),
+        new THREE.Vector3(half * 0.92, 1.1, 0),
+      ]
+      const anchorParent = kc.model
 
-      const draco = new DRACOLoader()
-      draco.setDecoderPath('/draco/')
-      const loader = new GLTFLoader()
-      loader.setDRACOLoader(draco)
-      cleanups.push(() => draco.dispose())
-      loader.load(MODEL_URL, (gltf) => {
-        if (disposed) {
-          gltf.scene.traverse((o) => {
-            const m = o as THREE_NS.Mesh
-            if (m.isMesh) {
-              m.geometry.dispose()
-            }
-          })
-          return
-        }
-        model = gltf.scene
-        model.traverse((o) => {
-          const n = o.name
-          if (n === 'TopShell' || n === 'TC_Relief' || n === 'Infinity_Relief' || n === 'KeyRing') {
-            layers.top.push(o)
-          } else if (n.startsWith('Antenna') || n === 'NTAGChip' || n === 'NTAGSubstrate') {
-            layers.tag.push(o)
-          }
-          if ((n === 'TopShell' || n === 'BaseShell') && (o as THREE_NS.Mesh).isMesh) {
-            (o as THREE_NS.Mesh).material = shellMat
-          }
-          base.set(o, o.position.y)
-        })
-        // Frame by the model's own box (the cg-offficestud trick): 40 mm plate -> 1.7 units.
-        const box = new THREE.Box3().setFromObject(model)
-        const size = box.getSize(new THREE.Vector3())
-        const centre = box.getCenter(new THREE.Vector3())
-        const k = 1.7 / Math.max(size.x, size.z)
-        model.position.sub(centre)
-        const wrap = new THREE.Group()
-        wrap.add(model)
-        wrap.scale.setScalar(k)
-        spinner.add(wrap)
-        for (const r of rings) {
-          r.position.set(0, (box.max.y - centre.y) * k + 0.02, 0)
-          spinner.add(r)
-        }
-        gap = 0.011 // metres, before scaling: 11 mm between layers when exploded
-        // Label anchors in the model's own metres: right edges of top, inlay and base.
-        const half = size.x / 2
-        anchors.push(
-          new THREE.Vector3(half * 0.92, 0.0031, 0),
-          new THREE.Vector3(0.0125, 0.0009, 0),
-          new THREE.Vector3(half * 0.92, 0.0011, 0),
-        )
-        anchorParent = model
+      // The brand icon goes on top once its traced paths arrive.
+      new SVGLoader().load(ICON_URL, (data) => {
+        if (disposed) return
+        kc.top.add(buildLogo(THREE, SVGLoader, data.paths))
         setReady('ok')
-        draco.dispose()
       }, undefined, () => {
-        if (!disposed) setReady('failed')
+        if (!disposed) setReady('ok')
       })
 
       // Pointer: normalised -1..1 across the pin.
@@ -400,12 +567,12 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         if (!reduced) spin += dt * 0.35 * p.spin
         spinner.rotation.y = spin + dragSpin * clamp01(p.spin)
 
-        // Explode: inlay up one gap, top shell up two.
+        // Explode: inlay up one gap, top shell and icon up two.
         const ex = ease(clamp01(p.explode))
-        for (const o of layers.tag) o.position.y = (base.get(o) ?? 0) + gap * ex
-        for (const o of layers.top) o.position.y = (base.get(o) ?? 0) + gap * 2 * ex
+        kc.tag.position.y = P.gap * ex
+        kc.top.position.y = P.gap * 2 * ex
 
-        // Colour: scroll picks in the Make one chapter are the user's.
+        // Colour: picks in the Make one chapter are the reader's.
         tmpColor.set(pick.current.color)
         shellColor.lerp(tmpColor, f(0.12))
         shellMat.color.copy(shellColor)
@@ -426,23 +593,21 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         renderer.render(scene, camera)
 
         // Layer labels follow their anchors once the model is apart.
-        if (anchorParent) {
-          const w = pin.clientWidth
-          const h = pin.clientHeight
-          const show = smooth(0.55, 0.85, ex)
-          for (let i = 0; i < anchors.length; i++) {
-            const el = labelRefs.current[i]
-            if (!el) continue
-            const lift = i === 0 ? gap * 2 * ex : i === 1 ? gap * ex : 0
-            v3.copy(anchors[i])
-            v3.y += lift
-            anchorParent.localToWorld(v3)
-            v3.project(camera)
-            const x = (v3.x * 0.5 + 0.5) * w
-            const y = (-v3.y * 0.5 + 0.5) * h
-            el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
-            el.style.opacity = show.toFixed(3)
-          }
+        const w = pin.clientWidth
+        const h = pin.clientHeight
+        const show = smooth(0.55, 0.85, ex)
+        for (let i = 0; i < anchors.length; i++) {
+          const el = labelRefs.current[i]
+          if (!el) continue
+          const lift = i === 0 ? P.gap * 2 * ex : i === 1 ? P.gap * ex : 0
+          v3.copy(anchors[i])
+          v3.y += lift
+          anchorParent.localToWorld(v3)
+          v3.project(camera)
+          const x = (v3.x * 0.5 + 0.5) * w
+          const y = (-v3.y * 0.5 + 0.5) * h
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+          el.style.opacity = show.toFixed(3)
         }
       }
       raf = requestAnimationFrame(frame)
@@ -479,7 +644,7 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
   }, [])
 
   const LABELS = [
-    { k: 'Top shell', v: '1.8 mm · raised TC and ∞' },
+    { k: 'Top shell', v: '1.8 mm · raised TapCraft icon' },
     { k: 'NTAG215 inlay', v: '25 mm · six-loop copper coil' },
     { k: 'Base', v: '2.2 mm · pocket that seats the chip' },
   ]
