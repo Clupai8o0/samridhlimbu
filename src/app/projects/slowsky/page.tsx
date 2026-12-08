@@ -9,7 +9,7 @@ import { ArticleChart } from '@/components/article-chart'
 import type { ChartBlock } from '@/lib/writing'
 
 const DESCRIPTION =
-  'Slowsky shows a patch of sky on visit after visit by NASA\'s SPHEREx telescope, in date order, from real frames out of NASA\'s public archive. My solo entry for the NASA Space Apps Challenge 2026, built in one weekend with several AI models. Live and open source.'
+  'Slowsky shows a patch of sky on visit after visit by NASA\'s SPHEREx telescope, in date order, from real frames out of NASA\'s public archive. My solo entry for the NASA Space Apps Challenge 2026, built in one weekend with several AI models. Archived in December 2026; the page stays live and the code stays open source.'
 
 const WRITE_UP = '/writing/slowsky-one-weekend-many-models'
 
@@ -88,10 +88,13 @@ export default function SlowskyPage() {
         <div data-stagger-item style={{ padding: '24px 0', marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', columnGap: 12, rowGap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
             <h1 style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'var(--text-2xl)', lineHeight: 1.1, margin: 0, letterSpacing: '-0.025em', color: 'var(--fg)' }}>Slowsky</h1>
-            <span className="pill" style={{ fontFamily: MONO }}>nasa space apps · nov 2026 · live</span>
+            <span className="pill" style={{ fontFamily: MONO }}>nasa space apps · nov 2026 · archived</span>
           </div>
-          <p style={{ ...PROSE, fontSize: 'var(--text-base)', margin: '0 0 18px' }}>
+          <p style={{ ...PROSE, fontSize: 'var(--text-base)', margin: '0 0 12px' }}>
             A web page for watching the infrared sky change. Pick a spot, and it shows that patch of sky on visit after visit by NASA&apos;s SPHEREx space telescope, in date order, from real NASA frames. My solo entry for the NASA Space Apps Challenge 2026.
+          </p>
+          <p style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', color: 'var(--muted)', lineHeight: 1.6, margin: '0 0 18px' }}>
+            <span style={{ color: 'var(--accent)' }}>note</span> · Archived in December 2026, so no more updates. The page stays live and the code stays open source.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a href="https://slowsky.clupai.com" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ fontFamily: MONO }}>slowsky.clupai.com ↗</a>
