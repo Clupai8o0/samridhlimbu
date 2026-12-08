@@ -725,3 +725,65 @@ body:has(.t2-nav-drawer) .t2-toc-fab { visibility: hidden; }
   [data-scrambling]::after,
   [data-counting]::after { display: none !important; }
 }
+
+/* ─── Pixel mascot (src/components/pixel-mascot.tsx) ─────── */
+/* Kept under the nav (20) and the mobile scrims (14, 40), so a tap on it never lands through an open menu. */
+.px-mascot {
+  position: fixed;
+  bottom: 0;
+  z-index: 10;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.px-mascot-hit {
+  position: fixed;
+  bottom: 0;
+  z-index: 11;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 999px 999px 0 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.px-mascot-bubble {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 12;
+  isolation: isolate;
+  padding: 7px 11px;
+  color: var(--bg);
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+/* Panel with notched corners and a stepped tail, so the bubble reads as pixel art. */
+.px-mascot-bubble::before,
+.px-mascot-bubble::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: var(--fg);
+}
+.px-mascot-bubble::before {
+  inset: 0;
+  clip-path: polygon(
+    0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+  );
+}
+.px-mascot-bubble::after {
+  left: 16px;
+  bottom: -12px;
+  width: 12px;
+  height: 12px;
+  clip-path: polygon(0 0, 100% 0, 100% 4px, 8px 4px, 8px 8px, 4px 8px, 4px 100%, 0 100%);
+}
+@media print {
+  .px-mascot, .px-mascot-hit, .px-mascot-bubble { display: none; }
+}

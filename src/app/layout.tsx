@@ -8,6 +8,7 @@ import { ChatProvider } from '@/components/chat/chat-dialog'
 import { CHAT_ENABLED } from '@/lib/chat/enabled'
 import { MatchNudge } from '@/components/match/match-nudge'
 import { JsonLd } from '@/components/json-ld'
+import { PixelMascot } from '@/components/pixel-mascot'
 import { BASE_URL, siteJsonLd } from '@/lib/seo'
 
 const inter = Inter({
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {CHAT_ENABLED && <ChatProvider />}
             <MatchNudge />
           </Suspense>
+          <PixelMascot />
         </CmdProvider>
       </body>
     </html>

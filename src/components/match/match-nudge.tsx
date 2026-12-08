@@ -113,6 +113,7 @@ export function MatchNudge()
   return (
     <aside
       className={styles.nudge}
+      data-match-nudge=""
       data-leaving={leaving ? '' : undefined}
       aria-label="Find the projects that fit your role"
     >
