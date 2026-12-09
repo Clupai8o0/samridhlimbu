@@ -744,6 +744,9 @@ body:has(.t2-nav-drawer) .t2-toc-fab { visibility: hidden; }
   background: transparent;
   border-radius: 999px 999px 0 0;
   cursor: pointer;
+  /* Sideways rubs reach the page as pointer moves (petting); vertical swipes still scroll. */
+  touch-action: pan-y;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .px-mascot-bubble {
