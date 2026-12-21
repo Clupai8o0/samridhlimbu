@@ -382,7 +382,7 @@ export default function TempoPage() {
 
           <div className="section-label" style={{ fontFamily: MONO }}>Where nomnom went wrong</div>
           <p style={{ ...PROSE, color: 'var(--muted)', margin: '0 0 40px' }}>
-            In August the plan was a fortnight of real use before writing more code. Instead I rebuilt the app, then spent late November on launch work: sign-up with Google and Apple, account deletion, a paid tier that never went on sale, an admin page and waitlist screens. Neither phone app got past test builds. When I shut it down, the database held three accounts and 13 meals.
+            In August the plan was a fortnight of real use before writing more code. Instead I rebuilt the app, then spent late November on launch work: sign-up with Google and Apple, account deletion, a paid tier that never went on sale, an admin page and waitlist screens. Neither phone app reached the App Store or Google Play. When I shut it down, the database held three accounts and 13 meals.
           </p>
         </div>
 

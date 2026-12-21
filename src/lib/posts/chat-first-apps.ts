@@ -27,7 +27,7 @@ export const CHAT_FIRST_POST: Post = {
   readMin: 6,
   tags: ['ai-agents', 'mcp', 'postgres'],
   excerpt:
-    'Tempo, nomnom and Glow Up take their input from a chat. The model calls the app’s tools, and the web page is mostly where you read the result. The rule is that the model names things and code does the maths, and one of the three bends it. Some of those rules are enforced by a schema, and some live only in a tool description that nothing on the server checks. Neither nomnom nor Glow Up has a daily user yet.',
+    'Tempo, nomnom and Glow Up take their input from a chat. The model calls the app’s tools, and the web page is mostly where you read the result. The rule is that the model names things and code does the maths, and one of the three bends it. Some of those rules are enforced by a schema, and some live only in a tool description that nothing on the server checks. Neither nomnom nor Glow Up has a daily user yet. Update: nomnom was retired in December 2026.',
   featured: false,
   content: [
     {
@@ -54,7 +54,7 @@ export const CHAT_FIRST_POST: Post = {
         ['Chat', 'Claude', 'Claude', 'Claude over MCP, ChatGPT over REST'],
         ['Chat tools', '40', '10', '8'],
         ['Server', 'FastAPI (Python)', 'Next.js (TypeScript)', 'Next.js (TypeScript)'],
-        ['Status', 'live since August 2026', 'deployed in August 2026, not yet in daily use', 'sign-in screens deployed, meal logging on a preview deploy, the rest on branches'],
+        ['Status', 'live since August 2026', 'deployed in August 2026, never in daily use, retired December 2026', 'sign-in screens deployed, meal logging on a preview deploy, the rest on branches'],
       ],
       caption: 'Tool counts are the tools each server registers in its source.',
     },
@@ -150,7 +150,7 @@ export const CHAT_FIRST_POST: Post = {
     {
       type: 'list',
       items: [
-        'Nobody uses nomnom or Glow Up daily. nomnom has been live since August, and its plan still reads “connector not yet added”. The next step written there is a fortnight of real use on a phone.',
+        'Nobody uses nomnom or Glow Up daily. When I wrote this, nomnom had been live since August, and its plan still read “connector not yet added”. The next step written there was a fortnight of real use on a phone. It was retired in December; see the update at the end.',
         'Nobody has signed in to Glow Up from a real Claude or ChatGPT chat. The Google and email sign-in keys are not set up. Meal logging runs only on a separate preview deploy, and weight and workout logging are on branches.',
         'The tool calls on the nomnom and Glow Up case studies were written by hand against local copies of the servers. Neither page shows a real chat.',
         'So I have no data on how often a model follows the description-only rules in the table, such as preferring your past portion.',
