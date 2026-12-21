@@ -7,7 +7,7 @@ import { Shot } from '@/components/case-study/shot'
 import { CodePre } from '@/components/code-pre'
 
 const DESCRIPTION =
-  'Glow Up was a co-op health tracker for a household, logged by chatting with Claude or ChatGPT. Built from November 2026 with a daily checklist, a native Android app and an iPhone shell, then archived in December 2026 when a Grok bot took over the logging.'
+  'Glow Up was a co-op health tracker for a household, built to be logged by chatting with Claude or ChatGPT. Built from November 2026 with a daily checklist, a native Android app and an iPhone shell, then archived in December 2026 when a Grok bot took over the logging.'
 
 export const metadata: Metadata = {
   title: 'Glow Up · a co-op health tracker you log to by chatting',
@@ -38,7 +38,7 @@ const PROSE = { fontFamily: SANS, fontSize: 15, color: 'var(--fg-dim)', lineHeig
 const REPO = 'https://github.com/Clupai8o0/glow-up'
 
 const METRICS = [
-  { k: 'tests at the end', v: '298' },
+  { k: 'JavaScript tests', v: '298' },
   { k: 'Android unit tests', v: '18' },
   { k: 'database migrations', v: '6' },
 ]
@@ -55,7 +55,7 @@ const SHAPE: [string, string][] = [
   ['packages/api', 'REST + OpenAPI 3.1 and the MCP server, both thin'],
   ['packages/auth', 'Better Auth: Google, email link, OAuth for the chats and the app'],
   ['packages/db', 'Drizzle schema and migrations on Neon Postgres'],
-  ['apps/web', 'Next.js on Vercel (Sydney): sign-in, consent, the API, the checklist pages'],
+  ['apps/web', 'Next.js on Vercel (Sydney): sign-in, consent, the API; the checklist pages only ran locally'],
   ['apps/android', 'native Kotlin + Jetpack Compose on the REST API'],
   ['apps/ios', 'a Swift app that shows the checklist pages in a web view'],
 ]
@@ -106,7 +106,7 @@ const DECISIONS = [
   ['the chat signs in as the household', 'one login per person', 'The first household was two people who shared one ChatGPT account. So the OAuth token belongs to the household, and the chat is told to ask who is speaking before it logs anything.'],
   ['an event for every write', 'just saving the row', 'A meal and its event go into the database in one statement, so both save or neither does. The event records who, which household, what and from where (Claude, ChatGPT or the web). Streaks and scores are worked out from what was logged, not stored.'],
   ['text and a guess', 'keeping meal photos', 'A chat can read a photo, but Glow Up only stores the text and the estimate. The schema rejects unknown fields, so a photo cannot slip in.'],
-  ['the source app pushes', 'Glow Up pulling from Tempo and nomnom', 'Each source app was to write an outbox row in the same transaction as the workout or meal, then send it after saving. Glow Up stored entries by their outside ID and ignored older copies, so a resend did no harm and nothing was lost while Glow Up was down.'],
+  ['the source app pushes', 'Glow Up pulling from Tempo and nomnom', 'Each source app was to write an outbox row in the same transaction as the workout or meal, then send it after saving. Glow Up stored entries by their outside ID and ignored older copies, so a resend would do no harm and an entry would wait in the outbox while Glow Up was down. Neither source app shipped its half.'],
   ['a native Android app', 'a web wrapper', 'The first Android app wrapped the web pages. Against my local server it opened as a browser tab, not a full-screen app. The native app uses the same REST API, with OAuth and PKCE (a one-time proof that stops a stolen sign-in code being used) and tokens kept under an Android Keystore key.'],
 ]
 
@@ -116,7 +116,7 @@ const TIMELINE = [
   { date: '2 Nov 2026', title: 'First logging tools', body: 'Meals, then weights and workouts, on REST and MCP, with CI. Meals ran on a separate preview deploy.' },
   { date: '2–5 Nov 2026', title: 'Painted Valley and a logo', body: 'The design picked on 2 Nov, built as a phone preview with an Android shell. A logo followed on 5 Nov: a valley with a glowing sun.' },
   { date: '14 Nov 2026', title: 'Cut to a checklist', body: 'Game, themes, coach and groceries were put on hold. Glow Up became a daily checklist and a progress page, with food and workouts to be pushed in from nomnom and Tempo.' },
-  { date: '28 Nov 2026', title: 'On both phones', body: 'Thin apps around the checklist pages for iPhone and Android, signed in against a server on my Mac.' },
+  { date: '28 Nov 2026', title: 'On both phones', body: 'Thin apps around the checklist pages for iPhone and Android, pointed at a server on my Mac. Android signed in and showed the checklist; the iPhone app was installed, but its sign-in was never tried end to end.' },
   { date: '3 Dec 2026', title: 'A native Android app', body: 'Kotlin and Jetpack Compose in place of the web wrapper, reviewed by three AI models and installed on my phone.' },
   { date: '22 Dec 2026', title: 'Archived', body: 'A Grok bot now does the logging by chat, so I stopped building Glow Up. The code is public with my session notes and personal data taken out.', current: true },
 ]
