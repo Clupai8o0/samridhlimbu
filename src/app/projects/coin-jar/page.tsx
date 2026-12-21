@@ -39,13 +39,13 @@ const PROSE = { fontFamily: SANS, fontSize: 15, color: 'var(--fg-dim)', lineHeig
 const METRICS = [
   { k: 'server tests', v: '650' },
   { k: 'iPhone app tests', v: '93' },
-  { k: 'days to store-ready code', v: '26' },
+  { k: 'days from first commit to store-ready code', v: '25' },
 ]
 
 const RULES = [
-  ['Read-only to the outside world.', 'Coin Jar never moved money. Nothing in it could open a pay, transfer or cancel page, and the Claude connector could only read.'],
-  ['No inbox access.', 'My real inboxes stayed closed. Later I allowed one bills-only mailbox that filters forwarded billing emails into, and only that mailbox was read.'],
-  ['Imports are untrusted.', 'A bank CSV was parsed, its rows kept and the file deleted. A bill email could only fill fixed fields, and its links were never followed.'],
+  ['Read-only to the outside world.', 'Coin Jar never moved money, and the Claude connector could only read.'],
+  ['No inbox access.', 'My real inboxes stayed closed. The most I allowed was one bills-only mailbox for forwarded billing emails.'],
+  ['Imports are untrusted.', 'A bank CSV was parsed, its rows kept and the file deleted. Anything imported became a draft, never a change.'],
   ['Every request is mine, and logged.', 'Each call had to carry my session or my token, and every access went into a log.'],
 ]
 
@@ -54,21 +54,21 @@ const LEARNINGS = [
   ['No transactions means you design the order of writes', 'The serverless Postgres driver I used has no transactions. So the order of writes became the safety: a sign-in or Claude call stops if its log row can\'t be written, and after every token refresh the server checks the old token was really used up, or it withdraws the new ones.'],
   ['Imported data should only make drafts', 'A bank charge that looked like a subscription, or a date that moved, became a draft in "Review additions". Drafts counted for nothing until I confirmed them. Each upcoming date showed whether it was confirmed by a source or only expected from the last charge.'],
   ['Sample data copied from real life is real data', 'The first sample data was modelled on my own budget, so its screenshots showed my real savings targets. I found that while making this code public. The release apps now refuse to build if test data slips in, and the screens on this page come from the iPhone app\'s made-up test data.'],
-  ['The work that mattered was the small part', 'The Claude connector and budget were live for me from the second day, and they were what I used. Most of the hours went into the store release: a second app, plans, an admin area and billing. That code was finished and reviewed, but never deployed.'],
+  ['Most of the work never shipped', 'The Claude connector and budget were live for me from the second day. Most of the hours after that went into the store release: a second app, plans, an admin area and billing. That code was finished and reviewed, but never deployed.'],
 ]
 
 const DECISIONS = [
   ['one Next.js app on Vercel and Neon', 'a local server on my Mac', 'I wanted it online, not tied to my laptop. It used the same stack as my Glow Up project, so there was one set of login and token code to secure.'],
   ['opaque tokens stored as hashes', 'JWTs', 'Tokens could be revoked at once. Access tokens lasted an hour and refresh tokens 30 days, and reusing a refresh token killed the whole chain.'],
   ['drafts I confirm', 'imports that apply themselves', 'Nothing from a bank file, a bill email or Claude changed a total until I said yes. "Confirm N ready" skipped anything that needed a check and could be undone once.'],
-  ['Plus by invitation in 1.0', 'in-app purchases', 'The Android app had no Gradle build, so adding Google Play Billing meant about a week more. 1.0 gave Plus to people I picked in the admin, and the billing webhook waited for 1.1.'],
+  ['Plus by invitation in 1.0', 'in-app purchases', 'The Android app had no Gradle build, so adding Google Play Billing meant about a week more. 1.0 would give Plus to people I picked in the admin, with the billing webhook ready for 1.1.'],
 ]
 
 const TIMELINE = [
   { date: '1 Nov 2026', title: 'The problem', body: 'Subscriptions spread across accounts and cards, and two Claude plans that switch between Pro and Ultra kept moving their billing dates. Nothing showed what was due and whether the account would cover it.' },
   { date: '2 Nov 2026', title: 'Live for me', body: 'Google login locked to my email, the Claude connector over OAuth, budgets, observed balances and read-only bank CSV imports, all live on the same day. A native Android preview on sample data followed.' },
   { date: '3 to 4 Nov 2026', title: 'Design and drafts', body: 'I picked the look from a gallery of 62 design options. Bank charges were matched to subscriptions as drafts, and the phone app signed in and read the live server.' },
-  { date: '6 Nov 2026', title: 'Room for others', body: 'Dark mode, a new calendar and flexible setup in the app. The server opened to people I invite, while bank connections stayed mine only.' },
+  { date: '6 Nov 2026', title: 'Room for others', body: 'Dark mode, a new calendar and flexible setup in the app. The server learned to take people I invite, while bank connections stayed mine only.' },
   { date: '26 Nov 2026', title: 'The store release', body: 'An iPhone app, a store-ready Android app, plans, an admin area and server hardening, all merged and reviewed. Not deployed.' },
   { date: '21 Dec 2026', title: 'Archived', body: 'A Grok bot now does this job, so I stopped building Coin Jar. The code is public with my personal data taken out.', current: true },
 ]
