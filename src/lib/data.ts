@@ -412,7 +412,7 @@ export const ARCHIVE: ArchiveItem[] = [
   { year: '2026', name: 'MonoCode fork · features on a coding-agent GUI', tech: 'Tauri 2 · React 19 · TypeScript · Rust · Claude Code', link: 'github', slug: 'monocode' },
   { year: '2026', name: 'noop · terminal coding agent for a weak model · DSEC', tech: 'FastAPI · asyncpg · Postgres · React 19 · Vite', link: 'private', slug: 'noop' },
   { year: '2026', name: 'VisaTrack · student visa work-hours tracker', tech: 'Next.js 16 · FastAPI · SQLAlchemy · PostgreSQL', link: 'private', slug: 'visatrack' },
-  { year: '2026', name: 'nomnom · calorie tracker you log through Claude', tech: 'Next.js 16 · tRPC · Prisma · Better Auth · MCP', link: 'live', slug: 'nomnom' },
+  { year: '2026', name: 'nomnom · photo calorie tracker, retired (in Tempo)', tech: 'Expo · SwiftUI · Next.js 16 · Prisma · Claude Haiku', link: 'github', slug: 'tempo#nomnom' },
   { year: '2026', name: 'Glow Up · co-op health game you log to by chatting', tech: 'Next.js 16 · MCP · Better Auth OAuth · Drizzle · Neon', link: 'private', slug: 'glow-up' },
   { year: '2026', name: 'ARIA · home battery simulator · Watt The Hack', tech: 'Next.js 15 · TypeScript · double-auction market · Vitest', link: 'github', slug: 'aria' },
   { year: '2026', name: 'R1GPT · grid-connection checker · hackathon', tech: 'Next.js 14 · Drizzle · Neon Postgres · OpenAI', link: 'github', slug: 'r1gpt' },

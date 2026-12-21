@@ -23,6 +23,7 @@ export const CHAT_FIRST_POST: Post = {
   slug: 'chat-is-the-input',
   title: 'The chat is the input: three apps built to be logged from Claude',
   date: '2026-11-09',
+  updated: '2026-12-21',
   readMin: 6,
   tags: ['ai-agents', 'mcp', 'postgres'],
   excerpt:
@@ -33,7 +34,7 @@ export const CHAT_FIRST_POST: Post = {
       type: 'paragraph',
       dropCap: true,
       html:
-        'Three of my 2026 apps take their input from a chat. In <a href="/projects/tempo">Tempo</a> you tell Claude what you lifted. In <a href="/projects/nomnom">nomnom</a> you send Claude a photo of a meal. <a href="/projects/glow-up">Glow Up</a> is built so a household can tell Claude or ChatGPT what they ate, weighed or did. In each one the model calls tools on a server I wrote, and the web page is mostly where the numbers are read back.',
+        'Three of my 2026 apps take their input from a chat. In <a href="/projects/tempo">Tempo</a> you tell Claude what you lifted. In <a href="/projects/tempo#nomnom">nomnom</a> you send Claude a photo of a meal. <a href="/projects/glow-up">Glow Up</a> is built so a household can tell Claude or ChatGPT what they ate, weighed or did. In each one the model calls tools on a server I wrote, and the web page is mostly where the numbers are read back.',
     },
     {
       type: 'paragraph',
@@ -160,6 +161,11 @@ export const CHAT_FIRST_POST: Post = {
       type: 'paragraph',
       html:
         'For a fourth app I would write that table before any tool, and move each rule I can into the schema. For the rest, the web page needs a place to catch a bad entry, as nomnom’s review queue does for a portion with no weight.',
+    },
+    {
+      type: 'paragraph',
+      html:
+        'Update, 21 December 2026: I retired nomnom. In November it became a phone app that sends the photo to Claude itself, and in December an assistant bot took over my meal logging. Its story is now part of the <a href="/projects/tempo#nomnom">Tempo case study</a>, and its code is public and archived.',
     },
   ],
 }
