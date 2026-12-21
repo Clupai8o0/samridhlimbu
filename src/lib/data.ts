@@ -414,7 +414,7 @@ export const ARCHIVE: ArchiveItem[] = [
   { year: '2026', name: 'noop · terminal coding agent for a weak model · DSEC', tech: 'FastAPI · asyncpg · Postgres · React 19 · Vite', link: 'private', slug: 'noop' },
   { year: '2026', name: 'VisaTrack · student visa work-hours tracker', tech: 'Next.js 16 · FastAPI · SQLAlchemy · PostgreSQL', link: 'private', slug: 'visatrack' },
   { year: '2026', name: 'nomnom · photo calorie tracker, retired (in Tempo)', tech: 'Expo · SwiftUI · Next.js 16 · Prisma · Claude Haiku', link: 'github', slug: 'tempo#nomnom' },
-  { year: '2026', name: 'Glow Up · co-op health game you log to by chatting', tech: 'Next.js 16 · MCP · Better Auth OAuth · Drizzle · Neon', link: 'private', slug: 'glow-up' },
+  { year: '2026', name: 'Glow Up · co-op health tracker you log to by chatting', tech: 'Next.js 16 · MCP · Better Auth OAuth · Neon · Kotlin Compose', link: 'github', slug: 'glow-up' },
   { year: '2026', name: 'ARIA · home battery simulator · Watt The Hack', tech: 'Next.js 15 · TypeScript · double-auction market · Vitest', link: 'github', slug: 'aria' },
   { year: '2026', name: 'R1GPT · grid-connection checker · hackathon', tech: 'Next.js 14 · Drizzle · Neon Postgres · OpenAI', link: 'github', slug: 'r1gpt' },
   { year: '2026', name: 'cstack · shared layer for coding agents', tech: 'Python · Shell · Claude Code · Codex', link: 'github', slug: 'cstack' },

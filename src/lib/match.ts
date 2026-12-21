@@ -77,7 +77,7 @@ const ARCHIVE_BLURBS: Record<string, { name: string; blurb: string }> = {
   clupai: { name: 'clupai.com', blurb: 'The site for my software company, rebuilt around one offer and an eight-question Build Risk Check scored on the server.' },
   monocode: { name: 'MonoCode fork', blurb: 'My fork of an open-source GUI for coding agents: 50 added features and an updater where an agent does the upstream merges.' },
   noop: { name: 'noop', blurb: 'A small terminal coding agent for a DSEC build competition on a weak model: a tolerant tool-call parser, a model go/no-go gate, and a meter that refunds the model\'s failures in SQL.' },
-  'glow-up': { name: 'Glow Up', blurb: 'A co-op health game you log to by chatting: an MCP server and REST API with OAuth per household.' },
+  'glow-up': { name: 'Glow Up', blurb: 'A co-op health tracker you log to by chatting, now archived: an MCP server and REST API with OAuth per household, and a native Android app.' },
   jobbird: { name: 'jobbird', blurb: 'My own job finder: LinkedIn jobs through Apify, ranked by an LLM against my CV, with truth-checked CVs per job. It never presses Submit.' },
   ripple: { name: 'ripple', blurb: 'My content system: it read a week of my code and drafted posts with Claude, with a leak check for work under NDA. Retired; nothing was posted through it.' },
   'coin-jar': { name: 'Coin Jar', blurb: 'My own tracker for upcoming costs, budget and savings pots: a read-only MCP server for Claude, plus native Android and iPhone apps.' },

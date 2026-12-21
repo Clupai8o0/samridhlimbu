@@ -23,11 +23,11 @@ export const CHAT_FIRST_POST: Post = {
   slug: 'chat-is-the-input',
   title: 'The chat is the input: three apps built to be logged from Claude',
   date: '2026-11-09',
-  updated: '2026-12-21',
+  updated: '2026-12-22',
   readMin: 6,
   tags: ['ai-agents', 'mcp', 'postgres'],
   excerpt:
-    'Tempo, nomnom and Glow Up take their input from a chat. The model calls the app’s tools, and the web page is mostly where you read the result. The rule is that the model names things and code does the maths, and one of the three bends it. Some of those rules are enforced by a schema, and some live only in a tool description that nothing on the server checks. Neither nomnom nor Glow Up has a daily user yet. Update: nomnom was retired in December 2026.',
+    'Tempo, nomnom and Glow Up take their input from a chat. The model calls the app’s tools, and the web page is mostly where you read the result. The rule is that the model names things and code does the maths, and one of the three bends it. Some of those rules are enforced by a schema, and some live only in a tool description that nothing on the server checks. Neither nomnom nor Glow Up has a daily user yet. Update: nomnom and Glow Up were both retired in December 2026.',
   featured: false,
   content: [
     {
@@ -54,7 +54,7 @@ export const CHAT_FIRST_POST: Post = {
         ['Chat', 'Claude', 'Claude', 'Claude over MCP, ChatGPT over REST'],
         ['Chat tools', '40', '10', '8'],
         ['Server', 'FastAPI (Python)', 'Next.js (TypeScript)', 'Next.js (TypeScript)'],
-        ['Status', 'live since August 2026', 'deployed in August 2026, never in daily use, retired December 2026', 'sign-in screens deployed, meal logging on a preview deploy, the rest on branches'],
+        ['Status', 'live since August 2026', 'deployed in August 2026, never in daily use, retired December 2026', 'sign-in screens deployed, meal logging on a preview deploy, the rest on branches; retired December 2026'],
       ],
       caption: 'Tool counts are the tools each server registers in its source.',
     },
@@ -166,6 +166,11 @@ export const CHAT_FIRST_POST: Post = {
       type: 'paragraph',
       html:
         'Update, 21 December 2026: I retired nomnom. In November it became a phone app that sends the photo to Claude itself, and now an assistant bot is taking over my meal logging. Its story is now part of the <a href="/projects/tempo#nomnom">Tempo case study</a>, which no longer shows the tool call mentioned above, and its code is public and archived.',
+    },
+    {
+      type: 'paragraph',
+      html:
+        'Update, 22 December 2026: I retired <a href="/projects/glow-up">Glow Up</a> too. In November it became a daily checklist, with food and workouts meant to arrive from nomnom and Tempo, and in December it gained a native Android app. A Grok bot now does that logging by chat. Its code is public and archived, and the case study has what I learned.',
     },
   ],
 }
