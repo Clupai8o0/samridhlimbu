@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/page-header'
 import { Shot } from '@/components/case-study/shot'
 
 const DESCRIPTION =
-  'jobbird was my own job finder. It pulled LinkedIn jobs through Apify, ranked them against my CV with an LLM, and made a CV for each job from true facts only. It filled application forms but never pressed Submit. Built October to November 2026, archived in December 2026.'
+  'jobbird was my own job finder. It pulled LinkedIn jobs through Apify, ranked them against my CV with an LLM, and made a CV for each job from my real CV, checked for invented claims. It filled application forms but never pressed Submit. Built October to November 2026, archived in December 2026.'
 
 export const metadata: Metadata = {
   title: 'jobbird · a job finder that never presses Submit',
@@ -42,7 +42,7 @@ const METRICS = [
 
 const RULES = [
   ['It never submits.', 'jobbird fills the form, I check it, and I press Submit. No setting changes this, and no code path clicks a submit button.'],
-  ['True facts only.', 'A tailored CV can reorder, trim and reword my master CV. It can never add a skill, a project, a date or a number.'],
+  ['True facts only.', 'A tailored CV may reorder, trim and reword my master CV, but not add a skill, a project, a date or a number. Code checks for anything new, and because that check misses some things, I read every CV too.'],
   ['It never acts on LinkedIn.', 'No follows, likes, comments or messages. LinkedIn data comes only through Apify, never from my logged-in session.'],
   ['It never writes the message.', 'For people at a company it gives talking points. I write every word I send.'],
 ]
@@ -99,7 +99,7 @@ export default function JobbirdPage() {
             <span className="pill" style={{ fontFamily: MONO }}>oct–nov 2026 · archived</span>
           </div>
           <p style={{ ...PROSE, fontSize: 'var(--text-base)', margin: '0 0 14px' }}>
-            My own job finder. It pulled LinkedIn jobs every morning, ranked them against my CV, learned from my yes and no answers, and made a CV for each job from true facts only. It filled application forms, but I pressed every Submit.
+            My own job finder. It pulled LinkedIn jobs every morning, ranked them against my CV, learned from my yes and no answers, and made a CV for each job from my real CV, checked for invented claims. It filled application forms, but I pressed every Submit.
           </p>
           <p style={{ ...PROSE, fontSize: 'var(--text-sm)', color: 'var(--muted)', margin: 0 }}>
             Archived in December 2026. The code is on <a href="https://github.com/Clupai8o0/jobbird" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>GitHub</a>, with my personal data removed.
