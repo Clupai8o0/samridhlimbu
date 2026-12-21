@@ -7,7 +7,7 @@ import { Icon } from '@/components/icons'
 import { Shot } from '@/components/case-study/shot'
 
 const DESCRIPTION =
-  'Tempo is my workout log. In November 2026 I rebuilt it as a native Android app in Kotlin and Jetpack Compose that stores my training on the phone. The August web app and its MCP server for Claude are still live at tempo.clupai.com.'
+  'Tempo is my workout log. In November 2026 I rebuilt it as a native Android app in Kotlin and Jetpack Compose that stores my training on the phone. The August web app and its MCP server for Claude are still live at tempo.clupai.com. The page also covers nomnom, my photo calorie tracker, retired in December 2026.'
 
 const HERO_ALT = 'Three screens of the Tempo Android app: Home with the Lower workout and a Start workout button; Progress saying back squat is up 22.5 kg since October and 10 of the last 12 weeks trained, with weekly volume bars; and a finished 38 minute workout with an 85 kg back squat best, 1 of 3 this week, 15 in a row and a next-time note'
 
@@ -78,6 +78,28 @@ const STACK: [string, string[]][] = [
   ['Backend', ['FastAPI (Python 3.13)', 'SQLAlchemy 2.0', 'Alembic', 'MCP Python SDK', 'Authlib', 'Google sign-in']],
   ['Web', ['Next.js 16', 'React 19', 'TypeScript']],
   ['Infra', ['Neon Postgres', 'Vercel', 'Turborepo', 'pnpm', 'uv']],
+  ['nomnom', ['Expo (React Native)', 'SwiftUI', 'Next.js 16', 'Prisma 7', 'Better Auth', 'Claude Haiku 5.5', 'Neon']],
+]
+
+const NOMNOM_VERSIONS: [string, string][] = [
+  ['Aug 2026', 'A web app and an MCP connector. Claude named each food and its amount; a USDA table and plain code did the counting'],
+  ['Nov 2026', 'Rebuilt as a phone app: Expo for Android, native SwiftUI for iPhone, on a Next.js JSON API. Claude Haiku reads the photo and guesses the calories'],
+  ['Dec 2026', 'Each meal split into foods you can edit one at a time. Retired on 21 December'],
+]
+
+const NOMNOM_BAKEOFF: [string, string, string][] = [
+  ['Haiku 5.5', '37–50%', '$0.25'],
+  ['Sonnet 5.5', '33%', '$5.30'],
+  ['Opus 5.5', '41%', '$11'],
+]
+
+const BAKEOFF_COLUMNS = 'minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)'
+
+const NOMNOM_LESSONS: [string, string][] = [
+  ['Reward logging, never eating', 'XP, levels and the streak came only from logging. The function that works them out is given meal counts and weigh-ins and cannot see a calorie, so a big dinner never cost a streak. Tempo’s rewards treat rest days the same way.'],
+  ['Never miss twice', 'Both apps forgive one missed day. In nomnom a missed day marked the streak as at risk, and only a second one in a row broke it.'],
+  ['One contract is not enough', 'The server and the Android app shared one set of zod schemas, and the iPhone app copied them by hand in Swift. That copy fell behind: the December food breakdown reached Android, but the iPhone app could only ignore it. Tempo’s 1,225 shared test cases are a stricter version of the same idea.'],
+  ['Let the review argue with the request', 'I asked for a confirm-your-email link at sign-up. Reviews by Codex and Gemini showed that a link which only marks an address as confirmed lets someone sign up with my email first, and have it confirmed when a mail scanner opens the link. A confirmed address on the admin list got admin rights. I built a six-digit code typed into the app instead, which only works from the account’s own session.'],
 ]
 
 const ROW = { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 40 } as const
@@ -105,6 +127,9 @@ export default function TempoPage() {
           </div>
           <p style={{ ...PROSE, fontSize: 'var(--text-base)', margin: '0 0 18px' }}>
             My workout log. I rebuilt it as a native Android app, not released yet. It stores my training on the phone, fills in each set from last time, and logs a whole exercise from one typed line. The web app and its MCP server for Claude have been live since August.
+          </p>
+          <p style={{ ...PROSE, margin: '0 0 18px' }}>
+            Further down is <a href="#nomnom" style={{ color: 'var(--accent)' }}>nomnom</a>, the calorie tracker I built beside it and retired in December 2026.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a href="https://tempo.clupai.com" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ fontFamily: MONO }}><Icon name="external" size={12} /> tempo.clupai.com</a>
@@ -292,6 +317,75 @@ export default function TempoPage() {
           The web app and the MCP server are live and get no new features. The Android app builds and runs on an emulator, but it is not on the Play Store and isn&apos;t ready for release yet. Next is the iPhone app: the scaffold is done, and the screens, the ported rules and local storage come next.
         </p>
 
+        {/* nomnom, merged in from its own case study when it was retired */}
+        <div id="nomnom" style={{ scrollMarginTop: 24 }}>
+          <div className="section-label" style={{ fontFamily: MONO }}>nomnom: the food log, retired</div>
+          <p style={{ ...PROSE, margin: '0 0 14px' }}>
+            Tempo logs my training. nomnom logged my food: a calorie tracker I fed by taking a photo of each meal. I built it twice, first as a web app driven from Claude and then as a phone app. An assistant bot I run on Grok is taking over my meal logging, so on 21 December 2026 I shut nomnom down and made its code public.
+          </p>
+          <div data-reveal style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 2, padding: '14px 16px', marginBottom: 20, lineHeight: 1.8 }}>
+            {NOMNOM_VERSIONS.map(([when, what]) => (
+              <div key={when} style={{ display: 'flex', flexWrap: 'wrap', columnGap: 16 }}>
+                <span style={{ color: 'var(--accent)', width: 120, flexShrink: 0 }}>{when}</span>
+                <span style={{ color: 'var(--muted)', flex: '1 1 200px' }}>{what}</span>
+              </div>
+            ))}
+          </div>
+          <p style={{ ...PROSE, margin: '0 0 14px' }}>
+            The August version kept the model away from the numbers. Claude named each food and how much of it, and code turned that into calories from the USDA data. It was careful, but logging meant opening Claude and typing, and by November I still had not added the connector to Claude on my phone.
+          </p>
+          <p style={{ ...PROSE, margin: '0 0 20px' }}>
+            The rebuild went the other way. The app sends the photo to Claude Haiku and gets back the foods, a calorie guess and up to three questions you answer with a tap, such as &ldquo;Any oil or butter?&rdquo;. Each answer carries its own calorie change, so confirming is addition with no second model call. The aim was a meal logged in about ten seconds. The app labels the number as a guess. I cared about the trend more than any one meal, and bet that the error would stay about the same from week to week.
+          </p>
+          <div data-reveal style={{ maxWidth: 300, margin: '0 auto 40px' }}>
+            <Shot
+              src="/projects/nomnom/today-mobile.webp"
+              alt="The nomnom Today page from the August web version on a phone, from the day total down to the streak card and the Review, Scan and Settings links"
+              width={1170}
+              height={3585}
+              caption="The August web version, from a local demo account with made-up meals."
+              variant="mobile"
+            />
+          </div>
+
+          <div className="section-label" style={{ fontFamily: MONO }}>Picking the model</div>
+          <p style={{ ...PROSE, margin: '0 0 14px' }}>
+            Before choosing a model I ran the app&apos;s real prompt over 30 dishes from Nutrition5k, a research set of cafeteria plates whose calories were measured by weighing.
+          </p>
+          <div data-reveal style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 2, padding: '14px 16px', marginBottom: 20, lineHeight: 1.8, fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: BAKEOFF_COLUMNS, columnGap: 12, color: 'var(--muted-2)' }}>
+              <span>model</span>
+              <span>median error</span>
+              <span>per 1,000 photos</span>
+            </div>
+            {NOMNOM_BAKEOFF.map(([model, error, cost]) => (
+              <div key={model} style={{ display: 'grid', gridTemplateColumns: BAKEOFF_COLUMNS, columnGap: 12 }}>
+                <span style={{ color: 'var(--accent)' }}>{model}</span>
+                <span style={{ color: 'var(--fg-dim)' }}>{error}</span>
+                <span style={{ color: 'var(--muted)' }}>{cost}</span>
+              </div>
+            ))}
+          </div>
+          <p style={{ ...PROSE, margin: '0 0 40px' }}>
+            Haiku&apos;s range covers the photo sizes and settings I tried. Every model guessed high, by 21% to 52% on average. Sonnet was a little closer at about 20 times the price, and Haiku answers in about two seconds, so the app stayed on Haiku. Rewriting the prompt to size portions against the plate, weigh each food in grams before counting calories, and pick the smaller of two likely sizes brought Haiku&apos;s median error on those dishes from 38% to 32%. On 30 new dishes it went from 62% to 46%, and it still guessed high.
+          </p>
+
+          <div className="section-label" style={{ fontFamily: MONO }}>What I took from it</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 40 }}>
+            {NOMNOM_LESSONS.map(([title, note]) => (
+              <div key={title}>
+                <div style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', color: GREEN, marginBottom: 6, lineHeight: 1.5 }}>{title}</div>
+                <div style={{ ...PROSE }}>{note}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="section-label" style={{ fontFamily: MONO }}>Where nomnom went wrong</div>
+          <p style={{ ...PROSE, color: 'var(--muted)', margin: '0 0 40px' }}>
+            In August the plan was a fortnight of real use before writing more code. Instead I rebuilt the app, then spent late November on launch work: sign-up with Google and Apple, account deletion, a paid tier that never went on sale, an admin page and waitlist screens. Neither phone app got past test builds. When I shut it down, the database held three accounts and 13 meals.
+          </p>
+        </div>
+
         {/* Stack */}
         <div className="section-label" style={{ fontFamily: MONO }}>Stack</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 40 }}>
@@ -307,6 +401,7 @@ export default function TempoPage() {
         <div style={{ display: 'flex', gap: 8, paddingTop: 20, flexWrap: 'wrap' }}>
           <a href="https://tempo.clupai.com" target="_blank" rel="noopener noreferrer" className="btn" style={{ fontFamily: MONO }}><Icon name="external" size={12} /> tempo.clupai.com</a>
           <a href="https://github.com/Clupai8o0/tempo" target="_blank" rel="noopener noreferrer" className="btn" style={{ fontFamily: MONO }}><Icon name="github" size={12} /> source</a>
+          <a href="https://github.com/Clupai8o0/nomnom" target="_blank" rel="noopener noreferrer" className="btn" style={{ fontFamily: MONO }}><Icon name="github" size={12} /> nomnom source</a>
           <Link href="/projects" className="btn btn-ghost" style={{ fontFamily: MONO }}>← back to projects</Link>
         </div>
 
