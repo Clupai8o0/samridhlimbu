@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-labelledby="t d">
+  <title id="t">ripple v1 pipeline diagram</title>
+  <desc id="d">Code stories: collect commits, diffs, notes and transcripts with no model, scrub 12 secret patterns, write ideas and drafts with Claude Opus 5.5 using read-only tools, then a leak check with a word list and a second model pass at levels A, B and C. A research step with Apify and Grok was meant to feed hook templates into the writing step and failed on every scheduled run. Publishing: a note in Obsidian with a Post this tick box, a watcher every 30 minutes that takes a screenshot from demo data, and self-hosted Postiz, which was never deployed.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#d95926"/>
+    </marker>
+  </defs>
+  <style>
+    .k { font: 600 13px "JetBrains Mono", Menlo, Consolas, monospace; fill: #e5e5e5; }
+    .s { font: 400 11px "JetBrains Mono", Menlo, Consolas, monospace; fill: #a1a1aa; }
+    .l { font: 400 10px "JetBrains Mono", Menlo, Consolas, monospace; fill: #8b8b95; letter-spacing: 0.08em; }
+    .w { font: 400 11px "JetBrains Mono", Menlo, Consolas, monospace; fill: #d95926; }
+    .box { fill: #0a0a0b; stroke: #2a2a2e; stroke-width: 1; }
+    .off { fill: #050505; stroke: #3f3f46; stroke-width: 1; stroke-dasharray: 4 4; }
+    .ar { stroke: #3b82f6; stroke-width: 1.6; fill: none; }
+    .bad { stroke: #d95926; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+  </style>
+  <rect width="720" height="360" fill="#050505"/>
+
+  <text class="l" x="376" y="22">RESEARCH, FRIDAYS</text>
+  <rect class="box" x="376" y="32" width="150" height="64" rx="3"/>
+  <text class="k" x="386" y="54">research</text>
+  <text class="s" x="386" y="72">Apify + Grok</text>
+  <text class="s" x="386" y="88">hook templates</text>
+  <path class="bad" d="M451 96 L451 150" marker-end="url(#o)"/>
+  <text class="w" x="540" y="58">failed on every</text>
+  <text class="w" x="540" y="74">scheduled run</text>
+
+  <text class="l" x="24" y="142">CODE STORIES</text>
+  <rect class="box" x="24" y="152" width="150" height="64" rx="3"/>
+  <text class="k" x="34" y="174">collect</text>
+  <text class="s" x="34" y="192">commits, diffs,</text>
+  <text class="s" x="34" y="208">notes · no model</text>
+
+  <rect class="box" x="200" y="152" width="150" height="64" rx="3"/>
+  <text class="k" x="210" y="174">scrub</text>
+  <text class="s" x="210" y="192">12 secret</text>
+  <text class="s" x="210" y="208">patterns</text>
+
+  <rect class="box" x="376" y="152" width="150" height="64" rx="3"/>
+  <text class="k" x="386" y="174">write</text>
+  <text class="s" x="386" y="192">Claude Opus 5.5</text>
+  <text class="s" x="386" y="208">read-only tools</text>
+
+  <rect class="box" x="552" y="152" width="150" height="64" rx="3"/>
+  <text class="k" x="562" y="174">leak check</text>
+  <text class="s" x="562" y="192">words + model</text>
+  <text class="s" x="562" y="208">levels A · B · C</text>
+
+  <path class="ar" d="M174 184 L198 184" marker-end="url(#a)"/>
+  <path class="ar" d="M350 184 L374 184" marker-end="url(#a)"/>
+  <path class="ar" d="M526 184 L550 184" marker-end="url(#a)"/>
+
+  <text class="l" x="24" y="262">PUBLISHING</text>
+  <rect class="box" x="552" y="272" width="150" height="64" rx="3"/>
+  <text class="k" x="562" y="294">Obsidian note</text>
+  <text class="s" x="562" y="312">[ ] Post this</text>
+  <text class="s" x="562" y="328">a tick approves</text>
+
+  <rect class="box" x="376" y="272" width="150" height="64" rx="3"/>
+  <text class="k" x="386" y="294">watcher</text>
+  <text class="s" x="386" y="312">every 30 min</text>
+  <text class="s" x="386" y="328">demo screenshot</text>
+
+  <rect class="off" x="200" y="272" width="150" height="64" rx="3"/>
+  <text class="k" x="210" y="294">Postiz</text>
+  <text class="s" x="210" y="312">self-hosted</text>
+  <text class="w" x="210" y="328">never deployed</text>
+
+  <path class="ar" d="M627 216 L627 270" marker-end="url(#a)"/>
+  <path class="ar" d="M552 304 L528 304" marker-end="url(#a)"/>
+  <path class="bad" d="M376 304 L352 304" marker-end="url(#o)"/>
+</svg>

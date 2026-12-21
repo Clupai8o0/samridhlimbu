@@ -152,8 +152,9 @@ export default function RipplePage() {
           <Shot
             src="/projects/ripple/pipeline.svg"
             alt={OG_ALT}
-            width={720}
-            height={360}
+            width={360}
+            height={664}
+            wide={{ src: '/projects/ripple/pipeline-wide.svg', width: 720, height: 360 }}
             caption="How v1 fitted together. ripple was a command-line job with no screen, so there are no screenshots: this diagram is drawn from the code."
             priority
           />
