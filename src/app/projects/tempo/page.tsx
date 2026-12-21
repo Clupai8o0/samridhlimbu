@@ -7,24 +7,26 @@ import { Icon } from '@/components/icons'
 import { Shot } from '@/components/case-study/shot'
 
 const DESCRIPTION =
-  'Tempo is a workout app that Claude can read and log to. A FastAPI service runs the REST API and an OAuth-protected MCP server behind the Next.js web app. Live at tempo.clupai.com since August 2026.'
+  'Tempo is my workout log. In November 2026 I rebuilt it as a native Android app in Kotlin and Jetpack Compose that stores my training on the phone. The August web app and its MCP server for Claude are still live at tempo.clupai.com.'
+
+const HERO_ALT = 'Three screens of the Tempo Android app: Home with the Lower workout and a Start workout button; Progress saying back squat is up 22.5 kg since October and 10 of the last 12 weeks trained, with weekly volume bars; and a finished 38 minute workout with an 85 kg back squat best, 1 of 3 this week, 15 in a row and a next-time note'
 
 export const metadata: Metadata = {
-  title: 'Tempo · workout app with an MCP server',
+  title: 'Tempo · native Android workout log',
   description: DESCRIPTION,
   alternates: { canonical: '/projects/tempo' },
   openGraph: {
     type: 'article',
     url: '/projects/tempo',
-    title: 'Tempo · workout app with an MCP server · Samridh Limbu',
+    title: 'Tempo · native Android workout log · Samridh Limbu',
     description: DESCRIPTION,
-    images: [{ url: '/projects/tempo/dashboard.webp', width: 2880, height: 1800, alt: 'The Tempo home screen with the last seven days, latest record, top skill, volume and frequency' }],
+    images: [{ url: '/projects/tempo/hero.webp', width: 2880, height: 1800, alt: HERO_ALT }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Tempo · workout app with an MCP server · Samridh Limbu',
+    title: 'Tempo · native Android workout log · Samridh Limbu',
     description: DESCRIPTION,
-    images: [{ url: '/projects/tempo/dashboard.webp', alt: 'The Tempo home screen with the last seven days, latest record, top skill, volume and frequency' }],
+    images: [{ url: '/projects/tempo/hero.webp', alt: HERO_ALT }],
   },
 }
 
@@ -36,42 +38,50 @@ const GREEN = 'var(--term-green)'
 const PROSE = { fontFamily: SANS, fontSize: 15, color: 'var(--fg-dim)', lineHeight: 1.65, maxWidth: 640 }
 
 const METRICS = [
-  { k: 'API tests passing', v: '353' },
-  { k: 'MCP tools', v: '40' },
-  { k: 'REST endpoints', v: '46' },
-  { k: 'exercises in the library', v: '873' },
+  { k: 'Android unit tests passing', v: '358' },
+  { k: 'shared rule test cases', v: '1,225' },
+  { k: 'moves in the catalogue', v: '873' },
+  { k: 'MCP tools, live since August', v: '40' },
 ]
 
 const SHAPE: [string, string][] = [
-  ['apps/web', 'Next.js 16 on tempo.clupai.com: home, library, logging, progress'],
-  ['apps/api', 'FastAPI on api.tempo.clupai.com: REST, /mcp and /oauth'],
-  ['services/', 'every capability, written once'],
-  ['api/routers/', '46 REST endpoints, each a thin call into services'],
-  ['mcp/server.py', '40 MCP tools, each a thin call into the same services'],
-  ['oauth/', 'the OAuth 2.1 server; people sign in with Google'],
-  ['Neon Postgres', 'SQLAlchemy 2.0 async, 8 Alembic migrations'],
+  ['apps/android', 'Kotlin and Jetpack Compose. Every screen and 7 themes; data stays on the phone'],
+  ['domain/', 'the rules in plain Kotlin: records, weeks, streak, shorthand, suggested sets'],
+  ['fixtures/v1', '1,225 JSON test cases taken from the Kotlin rules, for every platform to pass'],
+  ['catalog/', '873 moves from the open free-exercise-db, with cues and thumbnails'],
+  ['apps/api', 'FastAPI: REST, /mcp and /oauth on api.tempo.clupai.com. Live, unchanged'],
+  ['apps/web', 'Next.js on tempo.clupai.com. Live, frozen at the August build'],
+  ['apps/ios', 'SwiftUI and SQLite (GRDB). A scaffold so far'],
 ]
 
 const DECISIONS = [
-  ['one service layer', 'keeping the old TypeScript MCP server', 'The first version was a separate MCP server, so any web app would have meant writing the logic twice. Now REST and MCP call the same Python functions, and two kinds of test keep it that way: one fails if a router or MCP tool touches the database itself, and contract tests check that the main MCP read tools return exactly what their REST endpoints do.'],
-  ['my own OAuth server', 'a managed auth provider', 'Claude connects to the MCP server over OAuth, so Tempo runs its own OAuth 2.1 server in FastAPI. Google handles the sign-in itself, and Tempo stores no passwords. The server uses PKCE, keeps tokens only as keyed hashes, and rotates refresh tokens; reusing an old one revokes the whole chain.'],
-  ['a separate table for plans', 'a "planned" flag on logged sets', 'Volume, tonnage and record detection never read planned sets, so a plan cannot count as training until it is done. Frequency counts sessions, so it is the one query that has to skip a session that only holds a plan, and it does so explicitly. That query is also the one that failed on 7 August.'],
-  ['retry-safe writes', 'trusting every request to arrive once', 'Early on, a repeated call left two identical sessions dated 1 May. Logging calls now take a client key, and a retry with the same key returns the original record instead of writing it twice.'],
-  ['an offline queue in the app', 'Background Sync', 'Sets logged without signal wait in an IndexedDB queue and send when the browser comes back online. The browser\'s Background Sync API could have done this, but Safari and Firefox do not support it.'],
+  ['a native app', 'a web app in the phone browser', 'In November I redesigned Tempo as a clickable web prototype and used it in Chrome on my phone. It worked, but it was still a browser page, so I built the app UI natively in Kotlin and Jetpack Compose and stopped work on the web UI. The FastAPI backend stayed as it was, so the API, the OAuth server and the MCP tools carried over untouched.'],
+  ['rules in plain Kotlin', 'logic inside the screens', 'Records, weeks, the streak, the shorthand parser and the suggested sets live in a domain package with no Android code in it. 297 of the 358 unit tests run against it on the laptop, with no phone or emulator, and it is the code the iPhone app will port, test for test.'],
+  ['one typed line per exercise', 'a field for every set', 'Typing “85 8-8-7” logs three sets of 85 kg for 8, 8 and 7 reps. The parser also reads “60 3x5”, “70x5x3”, “bw 3x10” and an effort score after @. When it cannot read a line it shows an example instead of guessing.'],
+  ['never miss twice', 'a daily streak', 'The streak counts planned training days kept in a row. One miss is allowed, and the app says which day keeps the run going. Only a second miss in a row resets it. Rest days are not on the plan, so they never count against you, and a break of one to four weeks pauses it.'],
+  ['one data contract and shared test cases', 'porting the Android data as it was', 'Before any iPhone code I wrote down how every platform stores training: the phone gives each entry its own ID, only what happened (sets, reps, weights) is saved, and records, weeks and streaks are worked out again from that. 1,225 test cases taken from the Kotlin rules hold the expected answers, so the iPhone app, the Android app and the server can all be checked against them.'],
+  ['one service layer', 'keeping the old TypeScript MCP server', 'On the server, REST and MCP call the same Python functions. Tests fail if a router or MCP tool touches the database itself, and contract tests check that the main MCP read tools return exactly what their REST endpoints do.'],
 ]
 
 const TIMELINE = [
-  { date: 'Apr–May 2026', title: 'First version', body: 'A TypeScript MCP server on Supabase, so Claude could save workouts. It is archived in the repo under legacy/.' },
-  { date: '22–23 Jul 2026', title: 'Rebuild', body: 'I wrote the plan first in docs/, then built it one phase per branch with coding agents (Claude and Codex): the monorepo, the data model, the services and REST API, the OAuth server, the MCP server, then the library, logging and dashboard.' },
-  { date: '31 Jul–2 Aug 2026', title: 'Phone-first and live', body: 'Bottom tabs and a docked session bar, home as the dashboard, manual records, corrections and a performance pass. Live at tempo.clupai.com from 1 August.' },
-  { date: '7 Aug 2026', title: 'Planning a workout ahead', body: 'The API and MCP tools for planning shipped. The web planning screens are half built in seven local commits that have not been pushed, so the live site does not have them yet.', current: true },
+  { date: 'Apr–May 2026', title: 'First version', body: 'A TypeScript MCP server on Supabase, so Claude could save my workouts. It is archived in the repo under legacy/.' },
+  { date: 'Jul–Aug 2026', title: 'Rebuild and launch', body: 'A FastAPI service with REST, its own OAuth server and MCP, plus a Next.js web app. Live at tempo.clupai.com from 1 August. This is still the live build.' },
+  { date: '11–14 Nov 2026', title: 'New design, native app', body: 'A clickable prototype of the new design, and a decision on how rewards should work. After trying it on my phone I chose a native Android app and built it from the prototype in one pass, with coding agents doing much of the typing.' },
+  { date: '26–28 Nov 2026', title: 'Towards a release', body: 'Took out the prototype’s placeholder data, fake sign-in and made-up records, and added release signing. Quick entry, voice entry, rest alerts, five kinds of record and the never-miss-twice streak. A plan for one paid tier, sold through the app stores.' },
+  { date: '4 Dec 2026', title: 'Effort scores and a new order', body: 'Effort scores after each set and sliding to change a number. The same day I wrote the data contract, decided to build for iPhone first and started the SwiftUI app. The Android app is frozen until the iPhone app, accounts, sync and sharing are done.' },
+  { date: '5–8 Dec 2026', title: 'First iPhone run and thumbnails', body: 'The empty SwiftUI app showed its first frame in 368 ms on a real iPhone. Pictogram thumbnails for all 873 catalogue moves, drawn with OpenAI’s image model. A second model checked each one against its move, and the ones it flagged were redrawn.', current: true },
 ]
 
 const STACK: [string, string[]][] = [
-  ['Frontend', ['Next.js 16', 'React 19', 'TypeScript', 'CSS Modules', 'Motion', 'PWA']],
-  ['Backend', ['FastAPI (Python 3.13)', 'SQLAlchemy 2.0', 'Alembic', 'MCP Python SDK', 'Authlib', 'Google sign-in', 'OpenAI image API']],
-  ['Infra', ['Neon Postgres', 'Vercel', 'Vercel Blob', 'Turborepo', 'pnpm', 'uv']],
+  ['Android', ['Kotlin', 'Jetpack Compose', 'Material 3', 'DataStore', 'kotlinx.serialization', 'JUnit']],
+  ['iPhone', ['SwiftUI', 'GRDB (SQLite)', 'in progress']],
+  ['Backend', ['FastAPI (Python 3.13)', 'SQLAlchemy 2.0', 'Alembic', 'MCP Python SDK', 'Authlib', 'Google sign-in']],
+  ['Web', ['Next.js 16', 'React 19', 'TypeScript']],
+  ['Infra', ['Neon Postgres', 'Vercel', 'Turborepo', 'pnpm', 'uv']],
 ]
+
+const ROW = { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 40 } as const
+const CELL = { flex: '0 1 260px', minWidth: 0 } as const
 
 export default function TempoPage() {
   return (
@@ -90,10 +100,11 @@ export default function TempoPage() {
         <div data-stagger-item style={{ padding: '24px 0', marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', columnGap: 12, rowGap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
             <h1 style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'var(--text-2xl)', lineHeight: 1.1, margin: 0, letterSpacing: '-0.025em', color: 'var(--fg)' }}>Tempo</h1>
-            <span className="pill" style={{ color: GREEN, borderColor: 'rgba(74,222,128,0.3)', fontFamily: MONO }}>● live · web + MCP</span>
+            <span className="pill" style={{ color: GREEN, borderColor: 'rgba(74,222,128,0.3)', fontFamily: MONO }}>● web + MCP live</span>
+            <span className="pill" style={{ fontFamily: MONO }}>Android app · local build</span>
           </div>
           <p style={{ ...PROSE, fontSize: 'var(--text-base)', margin: '0 0 18px' }}>
-            A workout app that Claude can read and log to. One FastAPI service runs the REST API, an MCP server behind its own OAuth sign-in, and the Next.js web app, so the chat and the browser show the same training history.
+            My workout log. I rebuilt it as a native Android app, not released yet. It stores my training on the phone, fills in each set from last time, and logs a whole exercise from one typed line. The web app and its MCP server for Claude have been live since August.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a href="https://tempo.clupai.com" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ fontFamily: MONO }}><Icon name="external" size={12} /> tempo.clupai.com</a>
@@ -104,11 +115,11 @@ export default function TempoPage() {
         {/* Hero shot */}
         <div data-stagger-item style={{ marginBottom: 24 }}>
           <Shot
-            src="/projects/tempo/dashboard.webp"
-            alt="The Tempo home screen in dark mode: Hey, Sam; no workout in progress; last 7 days with 4 sessions, 22,066 kg, 53 sets and 6 PRs; latest PR Seated Cable Rows 65 kg; top skill Handstand Push-Up at 55%; volume by movement and a 13-week frequency strip"
+            src="/projects/tempo/hero.webp"
+            alt={HERO_ALT}
             width={2880}
             height={1800}
-            caption="Home: the last seven days, the latest record, a skill in progress, volume and frequency. All screenshots are from a local demo account with seeded data, on my local build of 7 August, which has seven commits more than the live site."
+            caption="Home, Progress and a finished workout. The phone screens and the clip on this page come from my local Android build on an emulator, with a demo account seeded with ten weeks of made-up training."
             priority
           />
         </div>
@@ -126,34 +137,101 @@ export default function TempoPage() {
         {/* Problem */}
         <div style={{ marginBottom: 40 }}>
           <div className="section-label" style={{ fontFamily: MONO }}>The problem</div>
+          <p style={{ ...PROSE, margin: '0 0 14px' }}>
+            Tempo started because Claude kept losing my training history between chats, so I gave it somewhere to keep it. By August that was a web app and an MCP server, both live. But on my phone it was still a web page.
+          </p>
           <p style={{ ...PROSE, margin: 0 }}>
-            For months I planned my workouts with Claude and tracked progress there too. It worked, but every new chat lost the history, even inside one project. I didn&apos;t want another gym app to type sets into. I wanted Claude to have somewhere to keep them.
+            So I rebuilt it as a real Android app, then worked on making logging fast: the next set already filled in, and a whole exercise on one line.
           </p>
         </div>
 
-        {/* How it works */}
-        <div className="section-label" style={{ fontFamily: MONO }}>How it works</div>
-        <p style={{ ...PROSE, margin: '0 0 14px' }}>
-          Tempo has two front doors to the same data. In the browser it is tempo.clupai.com. Inside Claude it is a custom connector that signs in over OAuth. Logging a set from either one runs the same function, record detection included. The library imports 873 exercises from the open free-exercise-db dataset, and a batch script can draw line-art for them with OpenAI&apos;s image model.
+        {/* Logging */}
+        <div className="section-label" style={{ fontFamily: MONO }}>Logging a workout</div>
+        <p style={{ ...PROSE, margin: '0 0 20px' }}>
+          Each set starts from what I did last time. Ticking it checks it against my records, and the row names the old best when it beats one. Then the app asks how hard the set was, on the 6 to 10 effort scale lifters use (RPE). After the workout, a short note says what to try next time. It comes from plain rules: more weight if a set moved easily or the session felt easy, the same weights with more rest if it felt hard, and otherwise the same weights and one more rep.
         </p>
-        <div style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 2, padding: '14px 16px', marginBottom: 40, lineHeight: 1.8 }}>
+
+        {/* Walkthrough clip: native aspect ratio, never cropped */}
+        <div data-reveal style={{ maxWidth: 300, margin: '0 auto 40px' }}>
+          <div style={{ borderRadius: 2, overflow: 'hidden', background: 'var(--bg-2)', border: '1px solid var(--border)' }}>
+            <video
+              src="/projects/tempo/demo.mp4"
+              poster="/projects/tempo/demo-poster.webp"
+              controls
+              muted
+              playsInline
+              preload="metadata"
+              aria-label="Starting the Lower workout in the Android app: the preview, raising the first back squat set to 85 kg for a new best, then typing 85 8-8-7 to log three sets of Romanian deadlift, which is also a new best"
+              style={{ width: '100%', height: 'auto', aspectRatio: '720 / 1600', objectFit: 'contain', display: 'block' }}
+            />
+          </div>
+          <div style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', color: 'var(--muted)', marginTop: 8, textAlign: 'center', lineHeight: 1.5 }}>Start a workout, raise a set to a new best, then log a whole exercise from one line.</div>
+        </div>
+
+        <div data-reveal style={ROW}>
+          <div style={CELL}>
+            <Shot
+              src="/projects/tempo/set.webp"
+              alt="Back squat sets in a workout: set 1 at 85 kg for 5 with the line 85 kg, your heaviest, was 82.5, a How hard was that? panel with bars from 6 to 10, and sets 2 and 3 filled in at 85 kg for 5"
+              width={1080}
+              height={1250}
+              caption="85 kg beats the old best of 82.5, so the row says so. Then it asks for effort."
+              variant="mobile"
+            />
+          </div>
+          <div style={CELL}>
+            <Shot
+              src="/projects/tempo/quick-entry.webp"
+              alt="The Quick entry sheet for Romanian deadlift with 85 8-8-7 typed in, read back as 3 sets: 85 kg x 8, 8, 7, and a Log 3 sets button"
+              width={1080}
+              height={1500}
+              caption="Quick entry reads the line back as three sets before logging them."
+              variant="mobile"
+            />
+          </div>
+        </div>
+
+        <div data-reveal style={ROW}>
+          <div style={CELL}>
+            <Shot
+              src="/projects/tempo/preview.webp"
+              alt="The Lower workout preview: 4 moves, about 39 minutes, a How long have you got? choice of Full 39 min, 30 min or 20 min, and each move with its plan and last time, such as back squat 3 x 5 at 82.5 kg, last time 82.5 x 5, 5, 5"
+              width={1080}
+              height={2400}
+              caption="Before starting. Picking 30 or 20 minutes drops later moves and trims sets to fit."
+              variant="mobile"
+            />
+          </div>
+          <div style={CELL}>
+            <Shot
+              src="/projects/tempo/library.webp"
+              alt="The Library tab: 14 exercises, a search box, filter chips for All, Legs, Back, Chest and Shoulders, and cards for back squat and deadlift with white silhouette drawings"
+              width={1080}
+              height={2400}
+              caption="The 14 moves in the Android app. Six have a silhouette drawing so far."
+              variant="mobile"
+            />
+          </div>
+        </div>
+
+        {/* Rewards */}
+        <div className="section-label" style={{ fontFamily: MONO }}>Rewards that don&apos;t punish rest</div>
+        <p style={{ ...PROSE, margin: '0 0 40px' }}>
+          I tried points and levels in the first prototype and dropped them, because they reward opening the app rather than training. Tempo has a week goal I set myself, which starts again each Monday, and Progress says how many of the last 12 weeks I trained, which a missed week never wipes. Records name the old best they beat, in five kinds: heaviest weight, estimated max, most reps at a weight, most reps, and longest hold. There are no leaderboards.
+        </p>
+
+        {/* How it fits */}
+        <div className="section-label" style={{ fontFamily: MONO }}>How it fits together</div>
+        <p style={{ ...PROSE, margin: '0 0 14px' }}>
+          The Android app stores everything on the phone. Its only network call of its own is a waitlist sign-up, to an API route that isn&apos;t live yet. Accounts and sync are planned to go through the same API the web app already uses. The public repo has the web app, the API, the catalogue and the shared test cases. The Android and iPhone code is not pushed yet.
+        </p>
+        <div data-reveal style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 2, padding: '14px 16px', marginBottom: 40, lineHeight: 1.8 }}>
           {SHAPE.map(([part, desc]) => (
             <div key={part} style={{ display: 'flex', flexWrap: 'wrap', columnGap: 16 }}>
               <span style={{ color: 'var(--accent)', width: 120, flexShrink: 0 }}>{part}</span>
               <span style={{ color: 'var(--muted)', flex: '1 1 200px' }}>{desc}</span>
             </div>
           ))}
-        </div>
-
-        {/* Session shot */}
-        <div data-reveal style={{ maxWidth: 560, margin: '0 auto 40px' }}>
-          <Shot
-            src="/projects/tempo/session.webp"
-            alt="Yesterday's Upper B workout: Barbell Curl with three sets of 30 kg for 10, 9 and 8 reps, a set-entry pad with weight 30 and reps 8 and a Log set 4 button"
-            width={1620}
-            height={1355}
-            caption="A logged workout. Each movement keeps its sets, and the pad underneath logs the next one."
-          />
         </div>
 
         {/* Key decisions */}
@@ -171,14 +249,18 @@ export default function TempoPage() {
           ))}
         </div>
 
-        {/* Connector shot */}
+        {/* Web and Claude */}
+        <div className="section-label" style={{ fontFamily: MONO }}>The web app and Claude</div>
+        <p style={{ ...PROSE, margin: '0 0 20px' }}>
+          The August build is still what tempo.clupai.com serves. Tempo is built to be added to Claude as a custom connector that signs in through Tempo&apos;s own OAuth server, with Google handling the sign-in itself, and its 40 MCP tools call the same functions as the REST API. The MCP server answers on the live API, but my notes still list adding it to Claude through the live sign-in as unchecked.
+        </p>
         <div data-reveal style={{ marginBottom: 40 }}>
           <Shot
             src="/projects/tempo/connector.webp"
-            alt="The Connected apps section of Settings: an Add Tempo to Claude card with the MCP URL, a Copy URL button and three steps to add it as a custom connector and sign in with Google"
+            alt="The Connected apps section of the web app's Settings: an Add Tempo to Claude card with the MCP URL, a Copy URL button and three steps to add it as a custom connector and sign in with Google"
             width={1580}
             height={775}
-            caption="Settings shows the URL and steps for adding Tempo to Claude. In the local copy the URL points at localhost."
+            caption="Settings in the web app shows the URL and steps for adding Tempo to Claude. In this local copy the URL points at localhost."
           />
         </div>
 
@@ -195,22 +277,19 @@ export default function TempoPage() {
           ))}
         </div>
 
-        {/* Mobile shot */}
-        <div data-reveal style={{ marginBottom: 40 }}>
-          <Shot
-            src="/projects/tempo/log-mobile.webp"
-            alt="The Log tab on a phone: Start training with a name field and Start workout button, an Upcoming card for Lower B on Saturday 31 October, a Plan a workout button, and recent workouts"
-            width={1170}
-            height={2532}
-            caption="The Log tab on a phone. The Upcoming card is from the half-built planning screens, which are not on the live site yet."
-            variant="mobile"
-          />
-        </div>
-
         {/* What went wrong */}
         <div className="section-label" style={{ fontFamily: MONO }}>What went wrong</div>
+        <p style={{ ...PROSE, color: 'var(--muted)', margin: '0 0 14px' }}>
+          The prototype had several people sharing one phone, with profiles and PINs, and I built that into the Android app before asking whether I wanted it. I didn&apos;t: I wanted friends and family on their own accounts, able to see or help with each other&apos;s training. In December I replaced it, on paper, with sharing between accounts at four permission levels, planned for after sync. The Android app still has the old profiles.
+        </p>
         <p style={{ ...PROSE, color: 'var(--muted)', margin: '0 0 40px' }}>
-          On 7 August I pushed the planning API before its database migration, thinking a push did not deploy. It did. One dashboard endpoint returned errors for about an hour, until I rolled back, ran the migration and promoted the same build again. No data was lost, and the rule now sits in the repo: migrate first, then push. Next is finishing the planning screens so they can go live.
+          Earlier, on 7 August, I pushed the planning API before its database migration, thinking a push did not deploy. It did. One dashboard endpoint returned errors for about an hour, until I rolled back, ran the migration and redeployed the same build. No data was lost, and the rule now sits in the repo: migrate first, then push.
+        </p>
+
+        {/* Where it stands */}
+        <div className="section-label" style={{ fontFamily: MONO }}>Where it stands</div>
+        <p style={{ ...PROSE, margin: '0 0 40px' }}>
+          The web app and the MCP server are live and get no new features. The Android app builds and runs on an emulator, but it is not on the Play Store and isn&apos;t ready for release yet. Next is the iPhone app: the scaffold is done, and the screens, the ported rules and local storage come next.
         </p>
 
         {/* Stack */}

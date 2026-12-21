@@ -1,8 +1,14 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { Inter, Manrope, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { CmdProvider } from '@/components/cmd-provider'
+import { MatchProvider } from '@/components/match/match-funnel'
+import { ChatProvider } from '@/components/chat/chat-dialog'
+import { CHAT_ENABLED } from '@/lib/chat/enabled'
+import { MatchNudge } from '@/components/match/match-nudge'
 import { JsonLd } from '@/components/json-ld'
+import { PixelMascot } from '@/components/pixel-mascot'
 import { BASE_URL, siteJsonLd } from '@/lib/seo'
 
 const inter = Inter({
@@ -24,10 +30,10 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 const DESCRIPTION =
-  'Software engineer in Melbourne. Final-year CS at Deakin, contract engineer for a US health-tech startup, CTO at Hoddle Melbourne, president of DSEC. Open to summer 2026–27 software engineering internships and graduate roles from mid-2027.'
+  'Software engineer in Melbourne. Final-year CS at Deakin, contract engineer for a US health-tech startup and president of DSEC; built hoddle.org as its sole developer. Open to summer 2026–27 software engineering internships and graduate roles from mid-2027.'
 
 const SHORT_DESCRIPTION =
-  'Software engineer in Melbourne. Final-year CS at Deakin, CTO at Hoddle Melbourne, president of DSEC. Open to summer 2026–27 software engineering internships and graduate roles from mid-2027.'
+  'Software engineer in Melbourne. Final-year CS at Deakin and president of DSEC; built hoddle.org as its sole developer. Open to summer 2026–27 software engineering internships and graduate roles from mid-2027.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -78,6 +84,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={siteJsonLd()} />
         <CmdProvider>
           {children}
+          <Suspense fallback={null}>
+            <MatchProvider />
+            {CHAT_ENABLED && <ChatProvider />}
+            <MatchNudge />
+          </Suspense>
+          <PixelMascot />
         </CmdProvider>
       </body>
     </html>

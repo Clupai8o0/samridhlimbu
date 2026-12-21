@@ -2,6 +2,9 @@
 
 import { useEffect, useState, useRef, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
+import { openMatch } from '@/components/match/match-funnel'
+import { openChat } from '@/components/chat/chat-dialog'
+import { CHAT_ENABLED } from '@/lib/chat/enabled'
 
 type Item = {
   k: string
@@ -33,7 +36,7 @@ const ITEMS: Item[] = [
   { k: '/projects/krishnaveni',       label: 'krishnaveni · headless cms',            hint: '', href: '/projects/krishnaveni',       group: 'projects' },
 
   // Archive
-  { k: '/projects/farmers-intuition', label: 'farmers intuition · hack48 winner',   hint: '', href: '/projects/farmers-intuition', group: 'archive' },
+  { k: '/projects/farmers-intuition', label: 'farmers intuition · hack48 build',    hint: '', href: '/projects/farmers-intuition', group: 'archive' },
   { k: '/projects/govchat',           label: 'govchat · govhack 2025 winner',       hint: '', href: '/projects/govchat',           group: 'archive' },
   { k: '/projects/notes-app',         label: 'notes-app · ci/cd showcase',           hint: '', href: '/projects/notes-app',         group: 'archive' },
   { k: '/projects/load-balancer',     label: 'load-balancer · go + prometheus',      hint: '', href: '/projects/load-balancer',     group: 'archive' },
@@ -44,8 +47,11 @@ const ITEMS: Item[] = [
   { k: '_x',   label: 'x · @clupai8o0',      hint: '', href: 'https://x.com/clupai8o0',          group: 'external' },
   { k: '_ig',  label: 'instagram · @clupaii', hint: '', href: 'https://instagram.com/clupaii',   group: 'external' },
   { k: '_web', label: 'clupai.com · freelance studio', hint: '', href: 'https://clupai.com',         group: 'external' },
+  { k: '_build', label: 'need something built? clupai build risk check', hint: '', href: 'https://clupai.com/start', group: 'external' },
 
   // Actions
+  { k: '_match', label: 'hiring? match my work to your role', hint: '', href: null, group: 'actions' },
+  ...(CHAT_ENABLED ? [{ k: '_chat', label: 'ask my work a question (AI chat)', hint: '', href: null, group: 'actions' }] : []),
   { k: '_mail', label: 'copy email · samridh@samridhlimbu.com', hint: '⌘c', href: null, group: 'actions' },
 ]
 
@@ -108,6 +114,16 @@ export function CommandPalette({ open, onClose }: Props) {
   }, [activeIdx])
 
   function run(item: Item) {
+    if (item.k === '_match') {
+      onClose()
+      openMatch()
+      return
+    }
+    if (item.k === '_chat') {
+      onClose()
+      openChat()
+      return
+    }
     if (item.k === '_mail') {
       navigator.clipboard.writeText('samridh@samridhlimbu.com')
       setCopied(true)

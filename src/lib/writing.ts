@@ -1,4 +1,10 @@
 import { CSTACK_POST } from '@/lib/posts/cstack'
+import { MONOCODE_POST } from '@/lib/posts/keeping-a-fork-in-step'
+import { NOOP_POST } from '@/lib/posts/noop-weak-model-timed-event'
+import { PORTFOLIO_POST } from '@/lib/posts/portfolio-honest'
+import { VISATRACK_POST } from '@/lib/posts/visatrack-fortnight'
+import { CHAT_FIRST_POST } from '@/lib/posts/chat-first-apps'
+import { SLOWSKY_POST } from '@/lib/posts/slowsky'
 
 export type ContentBlock =
   | { type: 'paragraph'; html: string; dropCap?: boolean }
@@ -3565,7 +3571,7 @@ return the graph with the best measured H`,
       },
       {
         type: 'paragraph',
-        html: 'I wrote this as the High Distinction position paper for <strong>SIT320 Advanced Algorithms</strong> at Deakin in T2 2026. I shaped it as a computing education research paper, then decided to publish it here myself rather than send it to a conference. This post is the paper, shortened. The full PDF is linked at the end.',
+        html: 'I wrote this position paper for the High Distinction task in <strong>SIT320 Advanced Algorithms</strong> at Deakin in T2 2026. I shaped it as a computing education research paper, then decided to publish it here myself rather than send it to a conference. This post is the paper, shortened. The full PDF is linked at the end.',
       },
       {
         type: 'paragraph',
@@ -3901,6 +3907,12 @@ return the graph with the best measured H`,
     ],
   },
   CSTACK_POST,
+  MONOCODE_POST,
+  NOOP_POST,
+  VISATRACK_POST,
+  PORTFOLIO_POST,
+  CHAT_FIRST_POST,
+  SLOWSKY_POST,
 ]
 
 export const ALL_TAGS: string[] = Array.from(
