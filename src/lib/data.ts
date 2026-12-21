@@ -404,6 +404,7 @@ export const PROJECTS: Project[] = [
 
 export const ARCHIVE: ArchiveItem[] = [
   { year: '2026', name: 'Digest · one inbox for your AI bots', tech: 'Python MCP server · SwiftUI · Kotlin Compose · Postgres', link: 'live', slug: 'digest' },
+  { year: '2026', name: 'ripple · post ideas from my own code', tech: 'Python · Claude Code headless · Apify · Grok · launchd · Obsidian', link: 'github', slug: 'ripple' },
   { year: '2026', name: 'jobbird · job finder that never presses Submit', tech: 'Python · FastAPI · SQLite · Apify · React 19 · Claude API', link: 'github', slug: 'jobbird' },
   { year: '2026', name: 'Coin Jar · upcoming costs, budget and pots for Claude', tech: 'Next.js · MCP · Better Auth OAuth · Neon · SwiftUI · Android', link: 'github', slug: 'coin-jar' },
   { year: '2026', name: 'Slowsky · infrared sky changes · NASA Space Apps', tech: 'TypeScript · Vite · S3 range reads · Vercel · Claude API', link: 'live', slug: 'slowsky' },

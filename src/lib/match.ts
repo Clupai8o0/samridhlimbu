@@ -79,6 +79,7 @@ const ARCHIVE_BLURBS: Record<string, { name: string; blurb: string }> = {
   noop: { name: 'noop', blurb: 'A small terminal coding agent for a DSEC build competition on a weak model: a tolerant tool-call parser, a model go/no-go gate, and a meter that refunds the model\'s failures in SQL.' },
   'glow-up': { name: 'Glow Up', blurb: 'A co-op health game you log to by chatting: an MCP server and REST API with OAuth per household.' },
   jobbird: { name: 'jobbird', blurb: 'My own job finder: LinkedIn jobs through Apify, ranked by an LLM against my CV, with truth-checked CVs per job. It never presses Submit.' },
+  ripple: { name: 'ripple', blurb: 'My content system: it read a week of my code and drafted posts with Claude, with a leak check for work under NDA. Retired; nothing was posted through it.' },
   'coin-jar': { name: 'Coin Jar', blurb: 'My own tracker for upcoming costs, budget and savings pots: a read-only MCP server for Claude, plus native Android and iPhone apps.' },
   visatrack: { name: 'VisaTrack', blurb: 'Tracks student visa work hours across every overlapping Monday fortnight, with the rules in one tested Python engine.' },
   airtable: { name: 'Airtable clone', blurb: 'A grid that scrolls a 100,000-row table. Row loading written four times and measured.' },
@@ -138,6 +139,7 @@ const TAGS: Record<string, Tags> = {
   noop: { roles: { backend: 3, ai: 2, fullstack: 2, frontend: 1 }, traits: ['tests', 'data', 'lead'], stacks: ['python', 'react', 'ts', 'postgres'] },
   'glow-up': { roles: { backend: 3, ai: 2, fullstack: 2 }, traits: ['tests', 'data', 'design'], stacks: ['react', 'ts', 'node', 'postgres'] },
   jobbird: { roles: { ai: 3, backend: 3, frontend: 1 }, traits: ['tests', 'data'], stacks: ['python', 'react', 'ts'] },
+  ripple: { roles: { ai: 3, backend: 2 }, traits: ['tests', 'security'], stacks: ['python'] },
   'coin-jar': { roles: { backend: 3, fullstack: 3, ai: 2 }, traits: ['tests', 'security', 'data'], stacks: ['react', 'ts', 'postgres', 'swift'] },
   visatrack: { roles: { fullstack: 3, backend: 3, frontend: 1 }, traits: ['tests', 'data'], stacks: ['react', 'ts', 'python', 'postgres'] },
 }
