@@ -8,7 +8,7 @@ import { Shot } from '@/components/case-study/shot'
 const DESCRIPTION =
   'Coin Jar was my own tracker for upcoming costs, budget and savings pots. Claude read it through an MCP connector, and native Android and iPhone apps showed it. Built in November 2026, archived in December 2026 when a Grok bot took over the job.'
 
-const HERO_ALT = 'Three Coin Jar iPhone screens on sample data: Now, with $625 due in the next 30 days and the next three payments; Spent, with six months of stacked bars and spending by category; and Savings pots, with an emergency fund and a holiday pot and their progress bars'
+const HERO_ALT = 'Three Coin Jar iPhone screens on sample data: Now, with $625 and USD 20 due in the next 30 days and the next three payments; Spent, with six months of stacked bars and spending by category; and Savings pots, with an emergency fund and a holiday pot and their progress bars'
 
 export const metadata: Metadata = {
   title: 'Coin Jar · upcoming costs, budget and pots, read by Claude',
