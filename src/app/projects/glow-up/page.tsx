@@ -97,7 +97,7 @@ const LEARNINGS = [
   ['Screens came before anyone used it', 'In the first fortnight I made four screen concepts, the Painted Valley design, an animal-character experiment and a logo. None of it was wired to the API. On 14 Nov I cut Glow Up down to a checklist and a progress page, which is what I needed on day one.'],
   ['The last step to live was the one I kept skipping', 'The deployed server needed a Google sign-in key, an email sender and four database migrations. Every handoff from mid-November listed that setup as next, and every session built something else instead, like phone apps. So the checklist only ever ran on my Mac and my phone.'],
   ['Chat platforms change under you', 'The brief planned a custom GPT as the ChatGPT door. OpenAI then said custom GPTs retire on 11 December 2026, so that door had to move to MCP. The server already spoke MCP for Claude, so one server could serve both chats.'],
-  ['Splitting one log across three apps multiplied the plumbing', 'In the checklist version, food moved to nomnom and workouts to Tempo, each pushing into Glow Up. That took one-time link codes, encrypted tokens, an outbox and delete markers across three codebases. Tempo’s half never merged, and nomnom was retired first.'],
+  ['Splitting one log across three apps multiplied the plumbing', 'In the checklist version, food moved to nomnom and workouts to Tempo, each pushing into Glow Up. That took one-time link codes, long-lived tokens for each link, an outbox and delete markers across three codebases. Tempo’s half never merged, and nomnom was retired first.'],
   ['A custom link proves nothing about which app opened it', 'The Android app signed in through a link only it was meant to receive, but another app can claim the same link. So the server asked for consent on every sign-in and refused silent ones. An AI review then found a way round the forced consent by posting the form directly, which I closed before the app went on my phone.'],
 ]
 
@@ -267,7 +267,7 @@ export default function GlowUpPage() {
           <span style={{ color: 'var(--fg)', fontWeight: 600 }}>A daily checklist.</span> Each member had a list of items, some ticked by hand and some ticked by themselves when a meal, workout or weight arrived. Progress showed a day score, a streak that an unfinished today never breaks, the last 28 days, and a together streak for days when everyone finished. No ranking.
         </p>
         <p style={{ ...PROSE, margin: '0 0 14px' }}>
-          <span style={{ color: 'var(--fg)', fontWeight: 600 }}>An iPhone app.</span> A thin app around the checklist pages. Google refuses sign-in inside an embedded web view, so it signed in through Safari, then a single-use token that lasts 60 seconds moved the session into the app.
+          <span style={{ color: 'var(--fg)', fontWeight: 600 }}>An iPhone app.</span> A thin app around the checklist pages. Google refuses sign-in inside an embedded web view, so it was built to sign in through Safari, then hand the session to the app with a single-use token that lasts 60 seconds. That flow was never tried end to end.
         </p>
         <p style={{ ...PROSE, margin: '0 0 40px' }}>
           <span style={{ color: 'var(--fg)', fontWeight: 600 }}>A native Android app.</span> Today, Progress and Settings in Kotlin and Jetpack Compose, on the REST API. Codex, Grok and Gemini reviewed it, and more than 20 of the problems they found were fixed before it went on my phone.
