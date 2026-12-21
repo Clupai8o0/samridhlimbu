@@ -93,11 +93,13 @@ const NOMNOM_BAKEOFF: [string, string, string][] = [
   ['Opus 5.5', '41%', '$11'],
 ]
 
+const BAKEOFF_COLUMNS = 'minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)'
+
 const NOMNOM_LESSONS: [string, string][] = [
   ['Reward logging, never eating', 'XP, levels and the streak came only from logging. The function that works them out is given meal counts and weigh-ins and cannot see a calorie, so a big dinner never cost a streak. Tempo’s rewards treat rest days the same way.'],
   ['Never miss twice', 'Both apps forgive one missed day. In nomnom a missed day marked the streak as at risk, and only a second one in a row broke it.'],
   ['One contract is not enough', 'The server and the Android app shared one set of zod schemas, and the iPhone app copied them by hand in Swift. That copy fell behind: the December food breakdown reached Android, but the iPhone app could only ignore it. Tempo’s 1,225 shared test cases are a stricter version of the same idea.'],
-  ['Let the review argue with the request', 'I asked for a confirm-your-email link at sign-up. Reviews by Codex and Gemini showed that a link which only marks an address as confirmed lets someone sign up with my email first, and have it confirmed when a mail scanner opens the link. A confirmed address on the admin list got admin rights. I shipped a six-digit code typed into the app instead, which only works from the account’s own session.'],
+  ['Let the review argue with the request', 'I asked for a confirm-your-email link at sign-up. Reviews by Codex and Gemini showed that a link which only marks an address as confirmed lets someone sign up with my email first, and have it confirmed when a mail scanner opens the link. A confirmed address on the admin list got admin rights. I built a six-digit code typed into the app instead, which only works from the account’s own session.'],
 ]
 
 const ROW = { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 40 } as const
@@ -319,7 +321,7 @@ export default function TempoPage() {
         <div id="nomnom" style={{ scrollMarginTop: 24 }}>
           <div className="section-label" style={{ fontFamily: MONO }}>nomnom: the food log, retired</div>
           <p style={{ ...PROSE, margin: '0 0 14px' }}>
-            Tempo logs my training. nomnom logged my food: a calorie tracker I fed by taking a photo of each meal. I built it twice, first as a web app driven from Claude and then as a phone app. In December 2026 I moved my meal logging to an assistant bot I run on Grok, so on 21 December I shut nomnom down and made its code public.
+            Tempo logs my training. nomnom logged my food: a calorie tracker I fed by taking a photo of each meal. I built it twice, first as a web app driven from Claude and then as a phone app. An assistant bot I run on Grok is taking over my meal logging, so on 21 December 2026 I shut nomnom down and made its code public.
           </p>
           <div data-reveal style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 2, padding: '14px 16px', marginBottom: 20, lineHeight: 1.8 }}>
             {NOMNOM_VERSIONS.map(([when, what]) => (
@@ -333,7 +335,7 @@ export default function TempoPage() {
             The August version kept the model away from the numbers. Claude named each food and how much of it, and code turned that into calories from the USDA data. It was careful, but logging meant opening Claude and typing, and by November I still had not added the connector to Claude on my phone.
           </p>
           <p style={{ ...PROSE, margin: '0 0 20px' }}>
-            The rebuild went the other way. The app sends the photo to Claude Haiku and gets back the foods, a calorie guess and up to three questions you answer with a tap, such as &ldquo;Any oil or butter?&rdquo;. Each answer carries its own calorie change, so confirming is addition with no second model call. The aim was a meal logged in about ten seconds. The app labels the number as a guess. I cared about the trend, and a model that is off in the same direction every day still shows one.
+            The rebuild went the other way. The app sends the photo to Claude Haiku and gets back the foods, a calorie guess and up to three questions you answer with a tap, such as &ldquo;Any oil or butter?&rdquo;. Each answer carries its own calorie change, so confirming is addition with no second model call. The aim was a meal logged in about ten seconds. The app labels the number as a guess. I cared about the trend more than any one meal, and bet that the error would stay about the same from week to week.
           </p>
           <div data-reveal style={{ maxWidth: 300, margin: '0 auto 40px' }}>
             <Shot
@@ -341,7 +343,7 @@ export default function TempoPage() {
               alt="The nomnom Today page from the August web version on a phone, from the day total down to the streak card and the Review, Scan and Settings links"
               width={1170}
               height={3585}
-              caption="The August web version, from a local demo account with made-up meals. I didn’t capture the phone app before shutting it down."
+              caption="The August web version, from a local demo account with made-up meals."
               variant="mobile"
             />
           </div>
@@ -351,21 +353,21 @@ export default function TempoPage() {
             Before choosing a model I ran the app&apos;s real prompt over 30 dishes from Nutrition5k, a research set of cafeteria plates whose calories were measured by weighing.
           </p>
           <div data-reveal style={{ fontFamily: MONO, fontSize: 'var(--text-xs)', background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 2, padding: '14px 16px', marginBottom: 20, lineHeight: 1.8, fontVariantNumeric: 'tabular-nums' }}>
-            <div style={{ display: 'flex', columnGap: 16, color: 'var(--muted-2)' }}>
-              <span style={{ width: 120, flexShrink: 0 }}>model</span>
-              <span style={{ width: 110, flexShrink: 0 }}>median error</span>
+            <div style={{ display: 'grid', gridTemplateColumns: BAKEOFF_COLUMNS, columnGap: 12, color: 'var(--muted-2)' }}>
+              <span>model</span>
+              <span>median error</span>
               <span>per 1,000 photos</span>
             </div>
             {NOMNOM_BAKEOFF.map(([model, error, cost]) => (
-              <div key={model} style={{ display: 'flex', columnGap: 16 }}>
-                <span style={{ color: 'var(--accent)', width: 120, flexShrink: 0 }}>{model}</span>
-                <span style={{ color: 'var(--fg-dim)', width: 110, flexShrink: 0 }}>{error}</span>
+              <div key={model} style={{ display: 'grid', gridTemplateColumns: BAKEOFF_COLUMNS, columnGap: 12 }}>
+                <span style={{ color: 'var(--accent)' }}>{model}</span>
+                <span style={{ color: 'var(--fg-dim)' }}>{error}</span>
                 <span style={{ color: 'var(--muted)' }}>{cost}</span>
               </div>
             ))}
           </div>
           <p style={{ ...PROSE, margin: '0 0 40px' }}>
-            Haiku&apos;s range covers the photo sizes and settings I tried. Every model guessed high, by 21% to 52% on average. Sonnet was a little closer at about 20 times the price, and Haiku answers in about two seconds, so the app stayed on Haiku. Changing the prompt to weigh each food in grams before counting calories brought Haiku&apos;s median error on those dishes from 38% to 32%. On 30 new dishes it went from 62% to 46%, and it still guessed high.
+            Haiku&apos;s range covers the photo sizes and settings I tried. Every model guessed high, by 21% to 52% on average. Sonnet was a little closer at about 20 times the price, and Haiku answers in about two seconds, so the app stayed on Haiku. Rewriting the prompt to size portions against the plate, weigh each food in grams before counting calories, and pick the smaller of two likely sizes brought Haiku&apos;s median error on those dishes from 38% to 32%. On 30 new dishes it went from 62% to 46%, and it still guessed high.
           </p>
 
           <div className="section-label" style={{ fontFamily: MONO }}>What I took from it</div>
@@ -380,7 +382,7 @@ export default function TempoPage() {
 
           <div className="section-label" style={{ fontFamily: MONO }}>Where nomnom went wrong</div>
           <p style={{ ...PROSE, color: 'var(--muted)', margin: '0 0 40px' }}>
-            In August the plan was a fortnight of real use before writing more code. Instead I rebuilt the app, then spent late November on launch work: sign-up with Google and Apple, account deletion, a paid tier that never went on sale, an admin page and waitlist screens. Neither phone app was released on the App Store or Google Play. When I shut it down, the database held three accounts and 13 meals.
+            In August the plan was a fortnight of real use before writing more code. Instead I rebuilt the app, then spent late November on launch work: sign-up with Google and Apple, account deletion, a paid tier that never went on sale, an admin page and waitlist screens. Neither phone app got past test builds. When I shut it down, the database held three accounts and 13 meals.
           </p>
         </div>
 

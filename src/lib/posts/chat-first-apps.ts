@@ -165,7 +165,7 @@ export const CHAT_FIRST_POST: Post = {
     {
       type: 'paragraph',
       html:
-        'Update, 21 December 2026: I retired nomnom. In November it became a phone app that sends the photo to Claude itself, and in December an assistant bot took over my meal logging. Its story is now part of the <a href="/projects/tempo#nomnom">Tempo case study</a>, and its code is public and archived.',
+        'Update, 21 December 2026: I retired nomnom. In November it became a phone app that sends the photo to Claude itself, and now an assistant bot is taking over my meal logging. Its story is now part of the <a href="/projects/tempo#nomnom">Tempo case study</a>, which no longer shows the tool call mentioned above, and its code is public and archived.',
     },
   ],
 }
