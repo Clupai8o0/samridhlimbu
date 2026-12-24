@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APP = path.join(ROOT, 'src', 'app')
@@ -202,6 +203,25 @@ for (const [file, src] of allSource) {
     if (!/\balt=|\{\.\.\./.test(tag)) {
       fail(file, `image without alt text: ${tag.slice(0, 80).replace(/\s+/g, ' ')}`)
     }
+  }
+}
+
+// 7. Hover previews: every archive row with a case study has a cover, and every cover exists.
+// Reads the real arrays (data.ts imports nothing), so formatting can't hide a row.
+const dataFile = path.join(SRC, 'lib', 'data.ts')
+const js = ts.transpileModule(fs.readFileSync(dataFile, 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText
+const { PROJECTS, ARCHIVE } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`)
+// Exact-case lookup: macOS ignores case, Vercel's Linux build does not.
+const publicFiles = new Set(fs.readdirSync(PUBLIC, { recursive: true }).map(f => '/' + f.split(path.sep).join('/')))
+const covered = new Set([...PROJECTS, ...ARCHIVE].filter(p => p.cover).map(p => p.slug))
+for (const { slug, cover } of [...PROJECTS, ...ARCHIVE]) {
+  if (cover && !publicFiles.has(cover)) {
+    fail(dataFile, `cover ${cover} is not in public/ (names are case-sensitive)`)
+  }
+  if (slug && !covered.has(slug) && !covered.has(slug.split('#')[0])) {
+    fail(dataFile, `'${slug}' has no \`cover\`, so hovering it shows no preview`)
   }
 }
 

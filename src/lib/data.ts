@@ -22,6 +22,8 @@ export interface ArchiveItem {
   tech: string
   link: string
   slug?: string
+  /** Hover preview. Only needed when the project has no PROJECTS cover. */
+  cover?: string
 }
 
 export interface ExperienceItem {
@@ -403,18 +405,18 @@ export const PROJECTS: Project[] = [
 ]
 
 export const ARCHIVE: ArchiveItem[] = [
-  { year: '2026', name: 'Digest · one inbox for your AI bots', tech: 'Python MCP server · SwiftUI · Kotlin Compose · Postgres', link: 'live', slug: 'digest' },
-  { year: '2026', name: 'ripple · post ideas from my own code', tech: 'Python · Claude Code headless · Apify · Grok · launchd · Obsidian', link: 'github', slug: 'ripple' },
-  { year: '2026', name: 'jobbird · job finder that never presses Submit', tech: 'Python · FastAPI · SQLite · Apify · React 19 · Claude API', link: 'github', slug: 'jobbird' },
-  { year: '2026', name: 'Coin Jar · upcoming costs, budget and pots for Claude', tech: 'Next.js · MCP · Better Auth OAuth · Neon · SwiftUI · Android', link: 'github', slug: 'coin-jar' },
+  { year: '2026', name: 'Digest · one inbox for your AI bots', tech: 'Python MCP server · SwiftUI · Kotlin Compose · Postgres', link: 'live', slug: 'digest', cover: '/projects/digest/list.webp' },
+  { year: '2026', name: 'ripple · post ideas from my own code', tech: 'Python · Claude Code headless · Apify · Grok · launchd · Obsidian', link: 'github', slug: 'ripple', cover: '/projects/ripple/og.webp' },
+  { year: '2026', name: 'jobbird · job finder that never presses Submit', tech: 'Python · FastAPI · SQLite · Apify · React 19 · Claude API', link: 'github', slug: 'jobbird', cover: '/projects/jobbird/today.webp' },
+  { year: '2026', name: 'Coin Jar · upcoming costs, budget and pots for Claude', tech: 'Next.js · MCP · Better Auth OAuth · Neon · SwiftUI · Android', link: 'github', slug: 'coin-jar', cover: '/projects/coin-jar/hero.webp' },
   { year: '2026', name: 'Slowsky · infrared sky changes · NASA Space Apps', tech: 'TypeScript · Vite · S3 range reads · Vercel · Claude API', link: 'live', slug: 'slowsky' },
   { year: '2026', name: 'Kairos · planner that learns task lengths', tech: 'Next.js 16 · Drizzle · PostgreSQL · Vercel AI SDK', link: 'live', slug: 'kairos' },
-  { year: '2026', name: 'clupai.com · company site and Build Risk Check', tech: 'Next.js 16 · React 19 · GSAP · matter-js · Resend · Upstash', link: 'live', slug: 'clupai' },
-  { year: '2026', name: 'MonoCode fork · features on a coding-agent GUI', tech: 'Tauri 2 · React 19 · TypeScript · Rust · Claude Code', link: 'github', slug: 'monocode' },
-  { year: '2026', name: 'noop · terminal coding agent for a weak model · DSEC', tech: 'FastAPI · asyncpg · Postgres · React 19 · Vite', link: 'private', slug: 'noop' },
-  { year: '2026', name: 'VisaTrack · student visa work-hours tracker', tech: 'Next.js 16 · FastAPI · SQLAlchemy · PostgreSQL', link: 'private', slug: 'visatrack' },
-  { year: '2026', name: 'nomnom · photo calorie tracker, retired (in Tempo)', tech: 'Expo · SwiftUI · Next.js 16 · Prisma · Claude Haiku', link: 'github', slug: 'tempo#nomnom' },
-  { year: '2026', name: 'Glow Up · co-op health tracker you log to by chatting', tech: 'Next.js 16 · MCP · Better Auth OAuth · Neon · Kotlin Compose', link: 'github', slug: 'glow-up' },
+  { year: '2026', name: 'clupai.com · company site and Build Risk Check', tech: 'Next.js 16 · React 19 · GSAP · matter-js · Resend · Upstash', link: 'live', slug: 'clupai', cover: '/projects/clupai/question.webp' },
+  { year: '2026', name: 'MonoCode fork · features on a coding-agent GUI', tech: 'Tauri 2 · React 19 · TypeScript · Rust · Claude Code', link: 'github', slug: 'monocode', cover: '/projects/monocode/hero.webp' },
+  { year: '2026', name: 'noop · terminal coding agent for a weak model · DSEC', tech: 'FastAPI · asyncpg · Postgres · React 19 · Vite', link: 'private', slug: 'noop', cover: '/projects/noop/armed.webp' },
+  { year: '2026', name: 'VisaTrack · student visa work-hours tracker', tech: 'Next.js 16 · FastAPI · SQLAlchemy · PostgreSQL', link: 'private', slug: 'visatrack', cover: '/projects/visatrack/dashboard.webp' },
+  { year: '2026', name: 'nomnom · photo calorie tracker, retired (in Tempo)', tech: 'Expo · SwiftUI · Next.js 16 · Prisma · Claude Haiku', link: 'github', slug: 'tempo#nomnom', cover: '/projects/nomnom/today-mobile.webp' },
+  { year: '2026', name: 'Glow Up · co-op health tracker you log to by chatting', tech: 'Next.js 16 · MCP · Better Auth OAuth · Neon · Kotlin Compose', link: 'github', slug: 'glow-up', cover: '/projects/glow-up/hero.webp' },
   { year: '2026', name: 'ARIA · home battery simulator · Watt The Hack', tech: 'Next.js 15 · TypeScript · double-auction market · Vitest', link: 'github', slug: 'aria' },
   { year: '2026', name: 'R1GPT · grid-connection checker · hackathon', tech: 'Next.js 14 · Drizzle · Neon Postgres · OpenAI', link: 'github', slug: 'r1gpt' },
   { year: '2026', name: 'cstack · shared layer for coding agents', tech: 'Python · Shell · Claude Code · Codex', link: 'github', slug: 'cstack' },
@@ -422,26 +424,33 @@ export const ARCHIVE: ArchiveItem[] = [
   { year: '2026', name: 'Acknowledgement Force · macOS app', tech: 'Swift 6 · SwiftUI · Next.js · Supabase', link: 'live', slug: 'acknowledgement-force' },
   { year: '2026', name: 'TapCraft Studio · headless Shopify store', tech: 'Next.js 16 · Shopify Storefront API · React Three Fiber', link: 'live', slug: 'tapcraft' },
   { year: '2026', name: 'Krishnaveni · school website · client', tech: 'Next.js 16 · Sanity · Tailwind v4 · Motion', link: 'live', slug: 'krishnaveni' },
-  { year: '2026', name: 'Airtable clone · 100k-row grid', tech: 'Next.js · tRPC · Prisma · PostgreSQL · TanStack Virtual', link: 'private', slug: 'airtable' },
-  { year: '2026', name: 'Farmers Intuition · Hack48', tech: 'FastAPI · Gemini · ElevenLabs', link: 'github', slug: 'farmers-intuition' },
+  { year: '2026', name: 'Airtable clone · 100k-row grid', tech: 'Next.js · tRPC · Prisma · PostgreSQL · TanStack Virtual', link: 'private', slug: 'airtable', cover: '/projects/airtable/grid.webp' },
+  { year: '2026', name: 'Farmers Intuition · Hack48', tech: 'FastAPI · Gemini · ElevenLabs', link: 'github', slug: 'farmers-intuition', cover: '/projects/farmers-intuition/dashboard.webp' },
   { year: '2026', name: 'Lock-In · embedded focus tracker', tech: 'Arduino C++ · Python asyncio · Gemini API · Flask', link: 'github', slug: 'lock-in' },
-  { year: '2026', name: 'Seatly · restaurant bookings', tech: 'Next.js 16 · FastAPI · PostgreSQL · Drizzle · Turborepo', link: 'private', slug: 'seatly' },
+  { year: '2026', name: 'Seatly · restaurant bookings', tech: 'Next.js 16 · FastAPI · PostgreSQL · Drizzle · Turborepo', link: 'private', slug: 'seatly', cover: '/projects/seatly/capacity.webp' },
   { year: '2026', name: 'Recall · local-first screen memory', tech: 'Swift · OCR · Ollama · Whisper.cpp', link: 'github' },
-  { year: '2026', name: 'Art Gallery · SIT331', tech: 'Express · MongoDB · Next.js · NextAuth · Jest', link: 'uni', slug: 'art-gallery' },
-  { year: '2026', name: 'Robot controller API · SIT331', tech: 'C# · ASP.NET Core · PostgreSQL · Npgsql', link: 'uni', slug: 'robot-api' },
-  { year: '2026', name: 'Voice light controller · SIT210', tech: 'Python · Raspberry Pi · BLE · Arduino · Gemini · ElevenLabs', link: 'uni', slug: 'voice-controller' },
-  { year: '2026', name: 'Fleet platform · SIT314', tech: 'Node.js · MQTT · Node-RED · Postgres · AWS Fargate · SQS', link: 'uni', slug: 'fleet-platform' },
-  { year: '2026', name: 'Bed monitor · SIT329', tech: 'C · FreeRTOS · SAMD21 registers · Python · SQLite', link: 'uni', slug: 'bed-monitor' },
-  { year: '2025', name: 'GovChat · GovHack 2025 winner', tech: 'FastAPI · ChromaDB · Next.js', link: 'github', slug: 'govchat' },
-  { year: '2025', name: 'notes-app · CI/CD showcase', tech: 'Next.js · Express · MongoDB · Docker · Jenkins · AWS · Prometheus · Grafana', link: 'github', slug: 'notes-app' },
-  { year: '2025', name: 'load-balancer', tech: 'Go · Prometheus', link: 'github', slug: 'load-balancer' },
-  { year: '2025', name: 'Mindful break recommender · SIT225', tech: 'Arduino · MQTT · Raspberry Pi · Python · Streamlit', link: 'github', slug: 'mindful-break' },
+  { year: '2026', name: 'Art Gallery · SIT331', tech: 'Express · MongoDB · Next.js · NextAuth · Jest', link: 'uni', slug: 'art-gallery', cover: '/projects/art-gallery/gallery.webp' },
+  { year: '2026', name: 'Robot controller API · SIT331', tech: 'C# · ASP.NET Core · PostgreSQL · Npgsql', link: 'uni', slug: 'robot-api', cover: '/projects/robot-api/swagger.webp' },
+  { year: '2026', name: 'Voice light controller · SIT210', tech: 'Python · Raspberry Pi · BLE · Arduino · Gemini · ElevenLabs', link: 'uni', slug: 'voice-controller', cover: '/projects/voice-controller/og.webp' },
+  { year: '2026', name: 'Fleet platform · SIT314', tech: 'Node.js · MQTT · Node-RED · Postgres · AWS Fargate · SQS', link: 'uni', slug: 'fleet-platform', cover: '/projects/fleet-platform/ramp.webp' },
+  { year: '2026', name: 'Bed monitor · SIT329', tech: 'C · FreeRTOS · SAMD21 registers · Python · SQLite', link: 'uni', slug: 'bed-monitor', cover: '/projects/bed-monitor/dashboard-help.webp' },
+  { year: '2025', name: 'GovChat · GovHack 2025 winner', tech: 'FastAPI · ChromaDB · Next.js', link: 'github', slug: 'govchat', cover: '/projects/govchat/trust.webp' },
+  { year: '2025', name: 'notes-app · CI/CD showcase', tech: 'Next.js · Express · MongoDB · Docker · Jenkins · AWS · Prometheus · Grafana', link: 'github', slug: 'notes-app', cover: '/projects/notes-app/notes.webp' },
+  { year: '2025', name: 'load-balancer', tech: 'Go · Prometheus', link: 'github', slug: 'load-balancer', cover: '/projects/load-balancer/failover.webp' },
+  { year: '2025', name: 'Mindful break recommender · SIT225', tech: 'Arduino · MQTT · Raspberry Pi · Python · Streamlit', link: 'github', slug: 'mindful-break', cover: '/projects/mindful-break/og.webp' },
   { year: '2024', name: 'NMMUN · school conference website', tech: 'Next.js 14 · Tailwind · shadcn/ui · Framer Motion', link: 'live', slug: 'nmmun' },
-  { year: '2024', name: 'Loco · offline course player', tech: 'Next.js · TypeScript · shadcn/ui', link: 'private', slug: 'loco' },
-  { year: '2023', name: 'Thurman Events · events site', tech: 'Next.js · Tailwind · Framer Motion · Nodemailer', link: 'github', slug: 'thurman' },
-  { year: '2023', name: 'RIV · random image viewer', tech: 'Electron · JavaScript · Tailwind', link: 'github', slug: 'riv' },
-  { year: '2022', name: 'Digi Convertor', tech: 'React · Vite · Recoil · Flask', link: 'github', slug: 'digi-convertor' },
+  { year: '2024', name: 'Loco · offline course player', tech: 'Next.js · TypeScript · shadcn/ui', link: 'private', slug: 'loco', cover: '/projects/loco/home.webp' },
+  { year: '2023', name: 'Thurman Events · events site', tech: 'Next.js · Tailwind · Framer Motion · Nodemailer', link: 'github', slug: 'thurman', cover: '/projects/thurman/home.webp' },
+  { year: '2023', name: 'RIV · random image viewer', tech: 'Electron · JavaScript · Tailwind', link: 'github', slug: 'riv', cover: '/projects/riv/og.webp' },
+  { year: '2022', name: 'Digi Convertor', tech: 'React · Vite · Recoil · Flask', link: 'github', slug: 'digi-convertor', cover: '/projects/digi-convertor/convert.webp' },
 ]
+
+// Slug -> picture for the hover previews (src/components/project-preview.tsx).
+export function projectCovers(): Record<string, string> {
+  return Object.fromEntries(
+    [...ARCHIVE, ...PROJECTS].flatMap(p => (p.slug && p.cover ? [[p.slug, p.cover]] : [])),
+  )
+}
 
 export const EXPERIENCE: ExperienceItem[] = [
   {

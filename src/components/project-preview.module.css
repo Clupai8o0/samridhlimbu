@@ -1,0 +1,42 @@
+.box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 51; /* over the corner search button (50), under the command palette (100) */
+  pointer-events: none;
+  opacity: 0;
+  /* --move is 0ms when the box opens or the page scrolls, so it only glides between links. */
+  transition: opacity 140ms var(--ease-out), transform var(--move, 0ms) var(--ease-out);
+}
+.box[data-open] { opacity: 1; }
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bg-3);
+  border: 1px solid var(--border-2);
+  border-radius: 2px;
+  transform: scale(0.97);
+  transition: transform 180ms var(--ease-out);
+}
+.box[data-open] .frame { transform: none; }
+
+.img {
+  object-fit: cover;
+  object-position: left top;
+  opacity: 0;
+  transition: opacity 140ms var(--ease-out);
+}
+.img[data-loaded] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .box,
+  .frame,
+  .img { transition: none; }
+  .frame { transform: none; }
+}
+
+@media print {
+  .box { display: none; }
+}

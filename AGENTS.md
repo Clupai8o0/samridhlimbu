@@ -158,6 +158,15 @@ hero ("or ask my work a question"), ⌘K, `?chat`, and sits under the /match res
   Sonnet, which retry refusals on a fallback model; about $1 on Opus) and settles
   to the real cost after. A stopped or failed answer keeps the whole reservation.
 
+## Hover previews (24 Dec 2026)
+
+Hovering (mouse) or tabbing to any `/projects/<slug>` link shows that project's
+cover (`src/components/project-preview.tsx`, mounted once in the root layout).
+Pages add nothing. Links that already contain an image are skipped, and
+`data-preview-row` makes a whole row the trigger. The picture is the `cover` in
+`src/lib/data.ts`: a new `ARCHIVE` row needs one unless its slug has a `PROJECTS`
+cover (`npm run check:seo` fails without it).
+
 ## Charts and code blocks
 
 - Data charts are never static images. Draw them with `<ArticleChart>`
