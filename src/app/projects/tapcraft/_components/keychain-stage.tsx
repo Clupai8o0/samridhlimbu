@@ -513,14 +513,15 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
       let dragSpin = 0
       let dragId: number | null = null
       let lastX = 0
+      const canTurn = () => poseAt(keys, current).spin > 0.999
       const onDown = (e: PointerEvent) => {
-        if (dragId !== null) return
+        if (dragId !== null || e.button !== 0 || !canTurn()) return
         dragId = e.pointerId
         lastX = e.clientX
       }
       const onDrag = (e: PointerEvent) => {
         if (e.pointerId !== dragId) return
-        dragSpin += (e.clientX - lastX) * 0.01
+        if (canTurn()) dragSpin += (e.clientX - lastX) * 0.01
         lastX = e.clientX
       }
       // A touch that turns into a scroll ends in pointercancel, not pointerup.
@@ -618,13 +619,12 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         pivot.scale.setScalar(p.s)
         pivot.rotation.set(p.rx - tilt.y * 0.08, p.ry + tilt.x * 0.25, p.rz)
 
-        if (!reduced) spin += dt * 0.35 * p.spin
-        // Only Make one turns the model. Whole turns are dropped while it is fully
-        // there, so scrolling back eases out less than half a turn, not all of them.
+        // The model turns only while Make one is fully there. Whole turns are dropped,
+        // so scrolling back eases out at most half a turn, not all of them.
         const turn = clamp01(p.spin)
         if (turn > 0.999) {
-          const whole = Math.round((spin + dragSpin) / (Math.PI * 2)) * Math.PI * 2
-          spin -= whole
+          if (!reduced) spin += dt * 0.35
+          spin -= Math.round((spin + dragSpin) / (Math.PI * 2)) * Math.PI * 2
         }
         spinner.rotation.y = (spin + dragSpin) * turn
 

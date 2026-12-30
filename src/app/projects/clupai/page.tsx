@@ -72,7 +72,7 @@ const TIMELINE = [
   { date: '10 Nov 2026', title: 'Blog, loader and transitions', body: 'The blog, a refresh of the case studies, two lower shelves for products in the works, the talking loader and the page transitions, in 24 commits.' },
   { date: '18 Nov 2026', title: 'Corner mascot', body: 'A blue blob in the bottom-left corner, plus a new product case study and post.' },
   { date: '4 Dec 2026', title: 'Phones and /play', body: 'A tighter phone layout, the /play idea toy, the mascot menu, and ideas carried into the check.' },
-  { date: '26 Dec 2026', title: 'Privacy and cookies', body: 'A rewritten privacy policy, and a cookie prompt for visitors from the EU, EEA, UK and Switzerland before any analytics load.' },
+  { date: '26 Dec 2026', title: 'Privacy and cookies', body: 'A rewritten privacy policy, and a cookie prompt for visitors from the EU, EEA, UK and Switzerland before Google Analytics loads.' },
   { date: '29–30 Dec 2026', title: 'Current build', body: 'Products and case studies brought up to date, and every product moved to "In the works". This build (4bb3399) is the one live now.', current: true },
 ]
 

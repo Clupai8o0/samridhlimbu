@@ -71,13 +71,15 @@
   inset: 0;
   z-index: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding-top: 22vh;
+  padding-bottom: 8vh;
 }
-.tc-fallback img { width: min(46vw, 540px); height: auto; border-radius: 4px; opacity: 0.9; }
+/* The hero's copy fills the screen, so the picture waits for the next chapter. */
+.tc-pin:has(.tc-ch-hero[data-on]) .tc-fallback { visibility: hidden; }
+.tc-fallback img { width: auto; height: auto; max-width: min(46vw, 640px); max-height: 44vh; border-radius: 4px; opacity: 0.9; }
 @media (max-width: 759px), (max-aspect-ratio: 9/10) {
-  .tc-fallback img { width: 82vw; }
+  .tc-fallback img { max-width: 82vw; }
 }
 
 /* ─── Chapters ───────────────────────────────────────────── */
