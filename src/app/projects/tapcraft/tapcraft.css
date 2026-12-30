@@ -463,7 +463,7 @@
 
 .tc-shots-2 { display: flex; flex-direction: column; gap: 56px; }
 
-.tc-code-cap { font-family: var(--tc-sans); font-size: var(--text-xs); color: var(--muted); line-height: 1.5; margin-top: 10px; }
+.tc-code-cap { font-family: var(--tc-sans); font-size: var(--text-xs); color: var(--muted); line-height: 1.5; margin-top: 10px; overflow-wrap: anywhere; }
 
 /* Decisions: cards that stack as you scroll (CSS sticky, no JS). */
 .tc-deck { display: flex; flex-direction: column; gap: 24px; }
@@ -572,4 +572,21 @@
 /* Shorter still, the button would cover the wordmark. The page ends with the same link. */
 @media (max-height: 400px) {
   .tc-ch-hero .tc-actions { display: none; }
+}
+
+/* Without JavaScript nothing scrolls the chapters, so they read as a plain column. */
+@media (scripting: none) {
+  .tc-stage { height: auto; }
+  .tc-pin { position: relative; height: auto; overflow: visible; display: flex; flex-direction: column; gap: 72px; padding: 150px 0 0; }
+  .tc-canvas, .tc-iris, .tc-labels, .tc-rail, .tc-picker, .tc-only-3d { display: none; }
+  .tc-only-flat { display: inline; }
+  .tc-ch, .tc-ch:not([data-on]) { position: static; visibility: visible; pointer-events: auto; }
+  .tc-ch .tc-ch-head, .tc-ch .tc-ch-foot { position: static; transform: none; margin: 0 auto; }
+  .tc-ch-hero .tc-ch-foot { margin-top: 32px; }
+  .tc-ch-hero .tc-lede, .tc-ch-make .tc-lede { display: block; }
+  .tc-ch-hero .tc-actions { display: flex; }
+  .tc-ch-hero .tc-btn-text { display: inline-flex; }
+  .tc-ch .tc-line > span, .tc-ch .tc-fade { opacity: 1; transform: none; }
+  .tc-pin noscript { order: 1; }
+  .tc-pin .tc-fallback, .tc-pin:has(.tc-ch-hero[data-on]) .tc-fallback { position: static; display: flex; visibility: visible; padding: 0; }
 }

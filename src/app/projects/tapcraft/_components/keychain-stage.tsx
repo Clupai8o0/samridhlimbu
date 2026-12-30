@@ -16,11 +16,13 @@
  *   from under their own clip.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type * as THREE_NS from 'three'
 import type { SVGResult } from 'three/examples/jsm/loaders/SVGLoader.js'
 
 type Three = typeof THREE_NS
+
+const noSubscribe = () => () => {}
 
 // The store configurator's own presets (ColorSelector.tsx, ThreeDViewerCanvas.tsx).
 export const SWATCHES = [
@@ -317,6 +319,8 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
   const pinRef = useRef<HTMLDivElement>(null)
   const pick = useRef({ color: SWATCHES[DEFAULT_COLOR].hex as string, material: DEFAULT_MATERIAL })
   const [active, setActive] = useState(0)
+  // False in the served HTML: without JavaScript every chapter must stay readable.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false)
   const [ready, setReady] = useState<'loading' | 'ok' | 'failed'>('loading')
   const [color, setColor] = useState(DEFAULT_COLOR)
   const [material, setMaterial] = useState(DEFAULT_MATERIAL)
@@ -722,6 +726,7 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         <div className="tc-iris" aria-hidden="true" />
         <canvas ref={canvasRef} className="tc-canvas" aria-hidden="true" />
         {ready === 'failed' ? <div className="tc-fallback">{fallback}</div> : null}
+        <noscript><div className="tc-fallback">{fallback}</div></noscript>
 
         <div className="tc-labels" aria-hidden="true">
           {LABELS.map((l, i) => (
@@ -736,7 +741,7 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         </div>
 
         {children.map((c, i) => (
-          <div key={CHAPTERS[i].id} className={`tc-ch tc-ch-${CHAPTERS[i].id}`} data-on={active === i ? '' : undefined} inert={active !== i}>
+          <div key={CHAPTERS[i].id} className={`tc-ch tc-ch-${CHAPTERS[i].id}`} data-on={active === i ? '' : undefined} inert={hydrated && active !== i}>
             {c}
             {CHAPTERS[i].id === 'make' ? (
               <div className="tc-ch-foot">
