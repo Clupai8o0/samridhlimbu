@@ -82,6 +82,11 @@
   .tc-fallback img { max-width: 82vw; }
 }
 
+/* A phone on its side has no room for the picture under the copy. */
+@media (max-height: 500px) {
+  .tc-fallback { display: none; }
+}
+
 /* ─── Chapters ───────────────────────────────────────────── */
 /* One centred column: the copy heads the screen, the keychain sits in the
    band below it, and a chapter's foot copy (hero actions, the picker) closes
@@ -310,6 +315,15 @@
   .tc-ch-make .tc-lede { display: none; }
   .tc-ch-head { top: 76px; }
   .tc-ch-hero .tc-ch-head { top: clamp(96px, 13svh, 120px); }
+}
+
+/* Very small phones: the hero's head and foot would meet, so it drops the
+   scroll link and shrinks the wordmark. */
+@media (max-width: 759px) and (max-height: 600px), (max-width: 340px) {
+  .tc-ch-hero .tc-ch-head { top: 122px; }
+  .tc-ch-hero .tc-kicker { font-size: 11px; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .tc-ch-hero .tc-wm { width: 170px; }
+  .tc-ch-hero .tc-btn-text { display: none; }
 }
 
 /* ─── Chapter rail ───────────────────────────────────────── */

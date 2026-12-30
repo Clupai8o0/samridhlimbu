@@ -521,6 +521,11 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
       }
       const onDrag = (e: PointerEvent) => {
         if (e.pointerId !== dragId) return
+        // The button came up outside the window, so no pointerup arrived.
+        if (e.buttons === 0) {
+          dragId = null
+          return
+        }
         if (canTurn()) dragSpin += (e.clientX - lastX) * 0.01
         lastX = e.clientX
       }
