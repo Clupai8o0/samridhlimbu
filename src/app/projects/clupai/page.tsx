@@ -35,13 +35,13 @@ const GREEN = 'var(--term-green)'
 
 const PROSE = { fontFamily: SANS, fontSize: 15, color: 'var(--fg-dim)', lineHeight: 1.65, maxWidth: 640 }
 
-// Counted on origin/main (49480b9), 21 Dec 2026:
+// Counted on origin/main (4bb3399), 31 Dec 2026:
 // git rev-list --count origin/main; grep -c '^    slug:' src/data/{cases,posts,products}.ts
 const METRICS = [
-  { k: 'commits since April', v: '127' },
-  { k: 'case studies', v: '16' },
-  { k: 'products on the shelves', v: '12' },
-  { k: 'blog posts', v: '6' },
+  { k: 'commits since April', v: '144' },
+  { k: 'case studies', v: '18' },
+  { k: 'products on the shelves', v: '13' },
+  { k: 'blog posts', v: '5' },
 ]
 
 const SHAPE: [string, string][] = [
@@ -61,7 +61,7 @@ const DECISIONS = [
   ['an idea read once from the link', 'an idea kept in the address bar', 'The "build this with us" link on /play carries the idea as ?idea=, cut to 300 characters without splitting an emoji. /start reads it once, keeps it for the visit and takes it out of the address bar, so a refresh cannot bring back text the visitor has since edited. The server strips control characters and caps it at 300 again before it goes out with the lead.'],
   ['loader lines as CSS', 'loader lines from React', 'On a slow first load the loader talks: a line at 3 s, another at 6.5 s, two jokes picked for the visit at 10 s and 13 s, a nudge at 16 s, and it gives up at 22 s. A small inline script picks the jokes and writes them as CSS strings, and CSS timers show them. The loader the server sends never changes, so the server and browser versions always match, and a fast load lifts before the first line.'],
   ['plain links after a give-up', 'a curtain that waits forever', 'Internal links run a column sweep: dark columns rise, the next page loads behind them, and they peel away. If the next page is not ready in 8 s, motion gives up and links go back to plain links. After a give-up nothing would lift the columns again, so the visitor would be stuck.'],
-  ['at most five boxes a shelf', 'one long shelf', 'The products page puts the three products that are out or taking sign-ups at eye level, next to an empty spot that says it could be yours. The nine in the works sit taped up, most with their pictures blurred, on two lower shelves, one of four boxes and one of five. At most five go on a shelf, so no box gets squeezed thin. Each shelf has its own physics, which runs only while the shelf is on screen and moving. It takes fixed steps, so it runs at the same speed on a 60 Hz or a 120 Hz screen.'],
+  ['at most five boxes a shelf', 'one long shelf', 'Every product on the page is still being built, so all thirteen sit taped up on three shelves: two of four boxes and one of five. Seven of the pictures are blurred, five are sharp, and one box has a line of text instead. When a product is marked released, an "Out now" shelf appears above them at eye level. At most five go on a shelf, so no box gets squeezed thin. Each shelf has its own physics, which runs only while the shelf is on screen and moving. It takes fixed steps, so it runs at the same speed on a 60 Hz or a 120 Hz screen.'],
   ['physics with firm rules', 'free-falling blocks', 'Each answer in the check drops a block onto a tower. The rules are strict: no bounce, a short drop, a block at most 1.4 times as wide as the one below, and a block that has sat still is pinned in place. A riskier answer gives a narrower block a little off centre. The result page unpins the blocks before it knocks the tower, so a low score can still fall.'],
 ]
 
@@ -72,7 +72,8 @@ const TIMELINE = [
   { date: '10 Nov 2026', title: 'Blog, loader and transitions', body: 'The blog, a refresh of the case studies, two lower shelves for products in the works, the talking loader and the page transitions, in 24 commits.' },
   { date: '18 Nov 2026', title: 'Corner mascot', body: 'A blue blob in the bottom-left corner, plus a new product case study and post.' },
   { date: '4 Dec 2026', title: 'Phones and /play', body: 'A tighter phone layout, the /play idea toy, the mascot menu, and ideas carried into the check.' },
-  { date: '8 Dec 2026', title: 'Current build', body: 'A product marked archived. This build (49480b9) is the one live now.', current: true },
+  { date: '26 Dec 2026', title: 'Privacy and cookies', body: 'A rewritten privacy policy, and a cookie prompt for visitors from the EU, EEA, UK and Switzerland before any analytics load.' },
+  { date: '29–30 Dec 2026', title: 'Current build', body: 'Products and case studies brought up to date, and every product moved to "In the works". This build (4bb3399) is the one live now.', current: true },
 ]
 
 const STACK: [string, string[]][] = [
@@ -97,10 +98,10 @@ export default function ClupaiPage() {
         <div data-stagger-item style={{ padding: '24px 0', marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', columnGap: 12, rowGap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
             <h1 style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 'var(--text-2xl)', lineHeight: 1.1, margin: 0, letterSpacing: '-0.025em', color: 'var(--fg)' }}>clupai.com</h1>
-            <span className="pill" style={{ color: GREEN, borderColor: 'rgba(74,222,128,0.3)', fontFamily: MONO }}>● live · build of 8 Dec 2026</span>
+            <span className="pill" style={{ color: GREEN, borderColor: 'rgba(74,222,128,0.3)', fontFamily: MONO }}>● live · build of 30 Dec 2026</span>
           </div>
           <p style={{ ...PROSE, fontSize: 'var(--text-base)', margin: '0 0 18px' }}>
-            The site for clupai, my software company. In November we rebuilt it around one offer and one way in: an eight-question Build Risk Check that gives a founder a score and three risks before any call. Since then it has grown a blog, more case studies (10 to 16) and products (8 to 12), a mascot in the corner and a toy that makes up app ideas. This page is about how the site is built and why.
+            The site for clupai, my software company. In November we rebuilt it around one offer and one way in: an eight-question Build Risk Check that gives a founder a score and three risks before any call. Since then it has grown a blog, more case studies (10 to 18) and products (8 to 13), a mascot in the corner and a toy that makes up app ideas. This page is about how the site is built and why.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a href="https://clupai.com" target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ fontFamily: MONO }}><Icon name="external" size={12} /> clupai.com</a>
@@ -115,7 +116,7 @@ export default function ClupaiPage() {
             alt="The first question of the Build Risk Check on a dark blurred photo: What are you building? with four answers, A platform or marketplace, An app for customers, A tool for my business, Not sure yet, and a blue blob peeking up in the bottom-left corner"
             width={2880}
             height={1800}
-            caption="The first of eight questions on /start. Unless a caption says otherwise, the screenshots and clips come from a local copy of the live code (commit 49480b9) with no keys and made-up answers. Nothing was sent."
+            caption="The first of eight questions on /start. Unless a caption says otherwise, the screenshots and clips come from a local copy of the 8 December build (commit 49480b9) with no keys and made-up answers. Nothing was sent."
             priority
           />
         </div>
@@ -130,7 +131,7 @@ export default function ClupaiPage() {
           ))}
         </div>
         <p style={{ ...PROSE, fontSize: 'var(--text-sm)', color: 'var(--muted)', margin: '0 0 40px' }}>
-          Counted in the repo on 21 December: commits on main, and the entries in the case study, product and post data files. Three of the twelve products are out or taking sign-ups; nine are still being built.
+          Counted in the repo on 31 December: commits on main, and the entries in the case study, product and post data files. All thirteen products are marked as still being built, though some, like Tempo and Digest, are already open to use.
         </p>
 
         {/* Problem */}
@@ -237,10 +238,10 @@ export default function ClupaiPage() {
         <div data-reveal style={{ marginBottom: 40 }}>
           <Shot
             src="/projects/clupai/shelf-mascot.webp"
-            alt="The products page, Proof we ship. Pull one: an Out now shelf with boxes for Tempo, Slowsky and Flowerpress and a spot saying This spot is empty. Could be yours. In the corner the blue blob has a menu open: hi ._. what are we doing? with Build Risk Check and play with me"
+            alt="The products page, What we're building. Pull one: an In the works shelf with taped-up boxes for Tempo, Digest, Clearroll and Acknowledgement Force, the last one blurred. In the corner the blue blob has a menu open: hi ._. what are we doing? with Build Risk Check and play with me"
             width={2880}
             height={1800}
-            caption="/products as a shelf, with the corner mascot's menu open. The shelves are laid out by CSS, so the page works without JavaScript. With it, you can drag a box sideways to knock it over."
+            caption="/products as a shelf, with the corner mascot's menu open. Taken from the live site on 31 December 2026. The shelves are laid out by CSS, so the page works without JavaScript. With it, you can drag a box sideways to knock it over."
           />
         </div>
 
