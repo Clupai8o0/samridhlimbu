@@ -364,8 +364,8 @@
   .tc-rail { top: 18px; transform: none; flex-direction: row; gap: 12px; right: 20px; }
   .tc-rail-label { display: none; }
   /* On phones the rail would sit on the status line during the hero. */
-  .tc-rail { transition: opacity 300ms; }
-  .tc-rail:has(.tc-rail-item:first-child[data-on]) { opacity: 0; pointer-events: none; }
+  .tc-rail { transition: opacity 300ms, visibility 300ms; }
+  .tc-rail:has(.tc-rail-item:first-child[data-on]) { opacity: 0; visibility: hidden; pointer-events: none; }
   .tc-rail-num { padding-right: 0; padding-bottom: 14px; }
   .tc-rail-num::after { right: 50%; top: auto; bottom: 0; margin: 0 -4px 0 0; }
 }
@@ -494,6 +494,11 @@
   .tc-card > div:first-child { padding: 0 8px; }
 }
 
+/* A stacked card must fit the screen, or the next one covers its last lines. */
+@media (max-height: 759px) {
+  .tc-card { position: relative; top: auto; }
+}
+
 /* Timeline: date column + body, no connector line. */
 .tc-timeline { display: flex; flex-direction: column; gap: 34px; }
 .tc-event-date { font-family: var(--tc-sans); font-size: var(--text-xs); color: var(--muted-2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
@@ -540,3 +545,10 @@
   .tc-chip { font-size: 13px; margin-right: 11px; }
   .tc-chip:last-child { margin-right: 0; }
 }
+
+/* ─── No WebGL ───────────────────────────────────────────── */
+.tc-only-flat { display: none; }
+.tc-pin[data-ready="failed"] .tc-only-3d,
+.tc-pin[data-ready="failed"] .tc-picker { display: none; }
+.tc-pin[data-ready="failed"] .tc-only-flat { display: inline; }
+.tc-pin[data-ready="failed"] .tc-ch-make .tc-lede { display: block; }

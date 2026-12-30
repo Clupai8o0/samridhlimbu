@@ -335,7 +335,8 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
     if (!root) return
     const top = root.getBoundingClientRect().top + window.scrollY
     const span = root.offsetHeight - window.innerHeight
-    window.scrollTo({ top: top + span * CHAPTERS[i].at, behavior: 'smooth' })
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: top + span * CHAPTERS[i].at, behavior: still ? 'instant' : 'smooth' })
   }, [])
 
   useEffect(() => {
@@ -510,23 +511,26 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
 
       // Drag to turn the keychain in Make one.
       let dragSpin = 0
-      let dragging = false
+      let dragId: number | null = null
       let lastX = 0
       const onDown = (e: PointerEvent) => {
-        dragging = true
+        if (dragId !== null) return
+        dragId = e.pointerId
         lastX = e.clientX
       }
       const onDrag = (e: PointerEvent) => {
-        if (!dragging) return
+        if (e.pointerId !== dragId) return
         dragSpin += (e.clientX - lastX) * 0.01
         lastX = e.clientX
       }
-      const onUp = () => {
-        dragging = false
+      // A touch that turns into a scroll ends in pointercancel, not pointerup.
+      const onUp = (e: PointerEvent) => {
+        if (e.pointerId === dragId) dragId = null
       }
       canvas.addEventListener('pointerdown', onDown)
       window.addEventListener('pointermove', onDrag, { passive: true })
       window.addEventListener('pointerup', onUp)
+      window.addEventListener('pointercancel', onUp)
 
       // Phones and portrait tablets get the stacked layout (CSS uses the same test).
       const isNarrow = (w: number, h: number) => w < 760 || w / h < 0.9
@@ -615,7 +619,14 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         pivot.rotation.set(p.rx - tilt.y * 0.08, p.ry + tilt.x * 0.25, p.rz)
 
         if (!reduced) spin += dt * 0.35 * p.spin
-        spinner.rotation.y = spin + dragSpin * clamp01(p.spin)
+        // Only Make one turns the model. Whole turns are dropped while it is fully
+        // there, so scrolling back eases out less than half a turn, not all of them.
+        const turn = clamp01(p.spin)
+        if (turn > 0.999) {
+          const whole = Math.round((spin + dragSpin) / (Math.PI * 2)) * Math.PI * 2
+          spin -= whole
+        }
+        spinner.rotation.y = (spin + dragSpin) * turn
 
         // Explode: inlay up one gap, top shell and icon up two.
         const ex = ease(clamp01(p.explode))
@@ -668,6 +679,7 @@ export function KeychainStage({ fallback, children }: { fallback: React.ReactNod
         window.removeEventListener('pointermove', onMove)
         window.removeEventListener('pointermove', onDrag)
         window.removeEventListener('pointerup', onUp)
+        window.removeEventListener('pointercancel', onUp)
         canvas.removeEventListener('pointerdown', onDown)
         scene.traverse((o) => {
           const m = o as THREE_NS.Mesh

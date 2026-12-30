@@ -138,7 +138,7 @@ export default function ClupaiPage() {
         <div style={{ marginBottom: 40 }}>
           <div className="section-label" style={{ fontFamily: MONO }}>The problem</div>
           <p style={{ ...PROSE, margin: 0 }}>
-            Until November the site had pages for services, industries, Melbourne suburbs, comparisons and pricing, plus a blog and two free tools. Then the company stopped selling websites, SEO and automation and kept one offer: the first version of a product, built by a date both sides sign. The site needed one next step to match, and it had to be useful to a founder who never hires us. After that, it needed proof: the work we have done and the products we have shipped.
+            Until November the site had pages for services, industries, Melbourne suburbs, comparisons and pricing, plus a blog and two free tools. Then the company stopped selling websites, SEO and automation and kept one offer: the first version of a product, built by a date both sides sign. The site needed one next step to match, and it had to be useful to a founder who never hires us. After that, it needed proof: the work we have done and the products we are building.
           </p>
         </div>
 

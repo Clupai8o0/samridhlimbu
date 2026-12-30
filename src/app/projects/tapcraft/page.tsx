@@ -210,7 +210,8 @@ export default function TapcraftPage() {
                   <span className="tc-line" style={{ ['--i' as string]: 0 }}><span>Pick a colour.</span></span>
                 </h2>
                 <p className="tc-lede tc-fade" style={{ ['--i' as string]: 1 }}>
-                  Swatches and material settings are copied from the store&apos;s configurator. Drag the keychain to turn it.
+                  <span className="tc-only-3d">Swatches and material settings are copied from the store&apos;s configurator. Drag the keychain to turn it.</span>
+                  <span className="tc-only-flat">The 3D keychain can&apos;t run in this browser. The picture is the store&apos;s configurator, with its colour and material choices.</span>
                 </p>
               </div>,
             ]}
