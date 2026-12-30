@@ -82,11 +82,6 @@
   .tc-fallback img { max-width: 82vw; }
 }
 
-/* A phone on its side has no room for the picture under the copy. */
-@media (max-height: 500px) {
-  .tc-fallback { display: none; }
-}
-
 /* ─── Chapters ───────────────────────────────────────────── */
 /* One centred column: the copy heads the screen, the keychain sits in the
    band below it, and a chapter's foot copy (hero actions, the picker) closes
@@ -568,3 +563,8 @@
 .tc-pin[data-ready="failed"] .tc-picker { display: none; }
 .tc-pin[data-ready="failed"] .tc-only-flat { display: inline; }
 .tc-pin[data-ready="failed"] .tc-ch-make .tc-lede { display: block; }
+
+/* A phone on its side: no room for the hero's intro or the flat picture. */
+@media (max-height: 500px) {
+  .tc-ch-hero .tc-lede, .tc-fallback, .tc-pin[data-ready="failed"] .tc-ch-make .tc-lede { display: none; }
+}
