@@ -568,3 +568,8 @@
 @media (max-height: 500px) {
   .tc-ch-hero .tc-lede, .tc-fallback, .tc-pin[data-ready="failed"] .tc-ch-make .tc-lede { display: none; }
 }
+
+/* Shorter still, the button would cover the wordmark. The page ends with the same link. */
+@media (max-height: 400px) {
+  .tc-ch-hero .tc-actions { display: none; }
+}
